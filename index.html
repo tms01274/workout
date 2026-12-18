@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="2.0-standalone (2026-12-17)">
+<meta name="app-version" content="2.1-drive (2026-12-17)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -235,10 +235,10 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 <section class="card"><h2>프로그램 단계</h2><div id="ph"></div></section>
 <section class="card"><h2>터치 확인</h2><p style="margin:0 0 10px;font-size:14px;color:var(--mute)">버튼이 엉뚱하게 눌릴 때 켜 보세요. 1분 동안 손가락이 닿은 곳에 빨간 점과 눌린 버튼 이름이 표시돼요. 점이 손가락 위치와 다르면 그 차이를 알려 주세요.</p><button class="del phb" id="tcheck" style="width:100%">터치 확인 켜기 (1분)</button></section>
 <section class="card"><h2>백업</h2>
-<p style="margin:0 0 10px;font-size:14px;color:var(--mute)">기록은 Claude 계정에 저장돼요. 계정이 없어져도 남도록 가끔 파일로 받아 두세요. <span id="lastbk"></span></p>
+<p style="margin:0 0 10px;font-size:14px;color:var(--mute)">기록은 이 폰과 구글 드라이브에 함께 저장돼요. 파일로도 받아 둘 수 있어요. <span id="lastbk"></span></p>
 <div class="two"><button class="del phb" id="bkjson">백업 파일 저장</button><button class="del phb" id="bkcsv">엑셀용 CSV 저장</button></div>
 <div class="two" style="margin-top:10px"><button class="del phb" id="bkcopy">백업 내용 복사</button><label class="del phb" style="display:flex;align-items:center;justify-content:center">백업 불러오기<input type="file" id="bkfile" accept=".json,application/json" hidden></label></div>
-<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:15px">구글 드라이브에 보관</b><p style="margin:4px 0 0;font-size:14px;color:var(--mute)">이 앱은 기록을 이 폰에만 저장해요. 1~2주에 한 번 「백업 파일 저장」을 누르고, 받은 파일을 <a href="https://drive.google.com/drive/folders/1_m3kNJZRQpdfW94eZFzf80tKA-iidXtV" style="color:var(--up)">운동기록 백업</a> 폴더에 올려 두세요. 폰을 바꾸면 새 폰에서 「백업 불러오기」로 되살리면 돼요.</p><button id="bkdrive" hidden></button><span id="lastdr" hidden></span></div>
+<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b style="font-size:15px">구글 드라이브 자동 저장</b><p id="drvtxt" style="margin:4px 0 10px;font-size:14px;color:var(--mute)"></p><div class="two"><button class="del phb" id="bkdrive">지금 드라이브에 저장</button><button class="del phb" id="bkload">드라이브에서 불러오기</button></div><span id="lastdr" style="display:block;margin-top:8px;font-size:13px;color:var(--mute)"></span></div>
 <p id="bkmsg" style="margin:10px 0 0;font-size:14px;min-height:20px"></p>
 </section>
 <section class="card"><h2>최근 기록</h2><ul class="hist" id="hist"></ul></section>
@@ -548,7 +548,12 @@ const kg=w=>w==null?'–':(Math.round(w*10)/10)+'kg';
 let S={};let loaded=false;let busySet=false;let store=null;let cur={date:today(),day:null};
 
 /* ---------- storage ---------- */
-const LK='split2-sessions',LS='split2-settings';
+const LK='split2-sessions',LS='split2-settings',GK='split2-gas';
+function gas(){try{const g=JSON.parse(localStorage.getItem(GK)||'null');return g&&g.u&&g.k?g:null}catch(e){return null}}
+(function(){const h=location.hash||'';if(h.indexOf('g=')<0)return;const p=new URLSearchParams(h.slice(1)),u=p.get('g'),k=p.get('k');
+  if(u&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)&&k&&/^\w{16,}$/.test(k)){try{localStorage.setItem(GK,JSON.stringify({u,k}))}catch(e){}}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+async function gcall(body){const g=gas();if(!g)throw new Error('nolink');const r=await fetch(g.u,{method:'POST',body:JSON.stringify(Object.assign({k:g.k},body))});const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'fail');return j}
 function localStore(){let m={};try{m=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
   S=m;try{const t=JSON.parse(localStorage.getItem(LS)||'null');if(t)SET=t}catch(e){}
   return{saveSet(t){try{localStorage.setItem(LS,JSON.stringify(t))}catch(e){}},save(s){S[s.id]=s;try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}},del(id){delete S[id];try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}}}
@@ -875,40 +880,10 @@ function renderRep(){repM=repM||ym(today());$('rmon').textContent=mLabel(repM)+'
 $('rprev').addEventListener('click',()=>{repM=addM(repM,-1);renderRep()});$('rnext').addEventListener('click',()=>{repM=addM(repM,1);renderRep()});
 /* ---------- backup ---------- */
 const bkmsg=t=>{$('bkmsg').textContent=t};
-function backupJSON(){return JSON.stringify({app:'split2',v:1,exported:new Date().toISOString(),settings:SET,sessions:list()},null,1)}
-function backupCSV(){const rows=[['날짜','분할','단계','종목','세트','무게(kg)','반복','유산소(분)','허리통증','체중(kg)','체감']];
-  for(const s of list()){const dn=(PH[s.ph||1][s.day]||{}).n||s.day;let any=false;
-    for(const k in s.ex){(s.ex[k]||[]).forEach((x,i)=>{if(!x||!x.d)return;any=true;rows.push([s.date,dn,s.ph||1,(EX[k]||{n:k}).n,i+1,x.w==null?'':x.w,x.r==null?'':x.r,'','','',({e:'여유',m:'적당',h:'한계'})[x.q]||''])})}
-    rows.push([s.date,dn,s.ph||1,'(세션 요약)','','','',(s.cardio&&s.cardio.min)||'',s.pain||0,s.bw||''])}
-  return '\ufeff'+rows.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n')}
-function markBackup(){SET=Object.assign({},SET,{kind:'settings',lastBackup:today()});Promise.resolve(store.saveSet(SET)).catch(()=>{});renderBk()}
-const DRIVE_FOLDER='1_m3kNJZRQpdfW94eZFzf80tKA-iidXtV';let driving=false;
-async function driveBackup(manual){if(driving||!list().length){if(manual&&!list().length)bkmsg('아직 백업할 기록이 없어요');return}driving=true;
-  let m=null;try{m=window.claude&&await window.claude.use('mcp')}catch(e){}
-  if(!m){driving=false;if(manual)bkmsg('이 화면에선 드라이브에 연결할 수 없어요 — 파일 저장을 이용해 주세요');return}
-  const n=new Date();const stamp=today()+'-'+pad(n.getHours())+pad(n.getMinutes());
-  const up=folder=>m.callTool('Google Drive','create_file',{title:'운동기록-백업-'+stamp+'.json',parentId:folder,textContent:backupJSON(),contentMimeType:'application/json',disableConversionToGoogleType:true});
-  try{if(manual)bkmsg('드라이브에 올리는 중…');
-    try{await up(SET.driveFolder||DRIVE_FOLDER)}catch(e){const f=await m.callTool('Google Drive','create_file',{title:'운동기록 백업',contentMimeType:'application/vnd.google-apps.folder'});const id=f&&f.payload&&f.payload.id;if(!id)throw e;SET=Object.assign({},SET,{driveFolder:id});await up(id)}
-    SET=Object.assign({},SET,{kind:'settings',lastDrive:today(),lastDriveTs:Date.now()});forceDirty=false;await store.saveSet(SET);setStatus('구글 드라이브에 백업했어요 ✓');if(manual)bkmsg('구글 드라이브에 백업했어요');renderBk()}
-  catch(e){const msg='드라이브 백업 실패'+(e&&e.code==='server_not_connected'?' — Claude 설정에서 구글 드라이브 연결을 확인해 주세요':' — 잠시 후 다시 시도해 주세요');if(manual)bkmsg(msg);else setStatus(msg)}
-  finally{driving=false}}
-let forceDirty=false,adT=null;
-function dirty(){const lt=SET.lastDriveTs||0;return forceDirty||list().some(s=>(s.ts||0)>lt)}
-function autoDrive(){clearTimeout(adT);if(!list().length||!dirty())return;const gap=Date.now()-(SET.lastDriveTs||0),MIN=30*60e3;if(gap<MIN){adT=setTimeout(autoDrive,MIN-gap+1000);return}driveBackup(false)}
-function scheduleDrive(){clearTimeout(adT);adT=setTimeout(autoDrive,3*60e3)}
-$('bkdrive').addEventListener('click',()=>driveBackup(true));
-function renderBk(){const ld=SET.lastDrive;$('lastdr').textContent=ld?'마지막 드라이브 백업: '+fmtD(ld)+(SET.lastDriveTs?' '+pad(new Date(SET.lastDriveTs).getHours())+':'+pad(new Date(SET.lastDriveTs).getMinutes()):''):'아직 드라이브 백업 전이에요.';const l=SET.lastBackup;let t='';if(l){const d=Math.floor((pd(today())-pd(l))/864e5);t='마지막 백업: '+fmtD(l)+(d>30?' — 한 달이 지났어요, 다시 받아 두세요':'')}else if(list().length)t='아직 백업한 적이 없어요.';$('lastbk').textContent=t}
-async function saveFile(name,data){let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
-  if(!dl){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkmsg('저장했어요: '+name+' (다운로드 폴더) — 구글 드라이브에도 올려 두세요');markBackup()}catch(e){bkmsg('저장 실패 — "백업 내용 복사"를 이용해 주세요')}return}
-  try{await dl.save({filename:name,data});bkmsg('저장했어요: '+name);markBackup()}catch(e){bkmsg('저장이 취소되었거나 실패했어요')}}
-$('bkjson').addEventListener('click',()=>saveFile('운동기록-백업-'+today()+'.json',backupJSON()));
-$('bkcsv').addEventListener('click',()=>saveFile('운동기록-'+today()+'.csv',backupCSV()));
-$('bkcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backupJSON());bkmsg('복사했어요. 메모나 메일에 붙여넣어 보관하세요');markBackup()}catch(e){bkmsg('복사가 막혔어요 — 파일 저장을 이용해 주세요')}});
-$('bkfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
-  let d;try{d=JSON.parse(await f.text())}catch(e){bkmsg('백업 파일을 읽을 수 없어요');return}
-  if(!d||d.app!=='split2'||!Array.isArray(d.sessions)){bkmsg('이 앱의 백업 파일이 아니에요');return}
-  if(d.settings&&typeof d.settings==='object'){const t=d.settings,o={};
+function applyBackup(d,merge){if(!d||d.app!=='split2'||!Array.isArray(d.sessions))return 0;
+  const fresh=!list().length;const DEL=Object.assign({},SET.del||{});if(d.settings&&d.settings.del&&typeof d.settings.del==='object'){for(const i in d.settings.del){const v=num(d.settings.del[i]);if(v&&/^\d{4}-\d\d-\d\d_\w+$/.test(i)&&!(DEL[i]>=v))DEL[i]=v}}
+  if(merge&&!fresh&&d.settings&&d.settings.custom&&typeof d.settings.custom==='object'){const cu=Object.assign({},SET.custom||{});let ch=false;for(const k in d.settings.custom){const c=d.settings.custom[k];if(!cu[k]&&/^cu[a-z0-9]+$/.test(k)&&c&&typeof c.n==='string'&&EX[c.base]){cu[k]={n:c.n.slice(0,30),base:c.base};ch=true}}if(ch){SET=Object.assign({},SET,{custom:cu});regCustom();saveSET({custom:cu})}}
+  if(d.settings&&typeof d.settings==='object'&&(!merge||fresh)){const t=d.settings,o={};
     if(t.custom&&typeof t.custom==='object'){o.custom={};for(const k in t.custom){const c=t.custom[k];if(/^cu[a-z0-9]+$/.test(k)&&c&&typeof c.n==='string'&&EX[c.base])o.custom[k]={n:c.n.slice(0,30),base:c.base}}}
     SET=Object.assign({},SET,o);regCustom();
     if(t.pref&&typeof t.pref==='object'){o.pref={};for(const k in t.pref)if(EX[k]&&EX[t.pref[k]])o.pref[k]=t.pref[k]}
@@ -920,11 +895,56 @@ $('bkfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.t
     c.dl=!!x.dl;c.fin=!!x.fin;c.short=!!x.short;c.lite=!!x.lite;if(x.ready&&typeof x.ready==='object'){c.ready={};for(const q of RQ){const v=num(x.ready[q[0]]);if(v===0||v===1||v===2)c.ready[q[0]]=v}}if(Array.isArray(x.warm))c.warm=x.warm.map(Boolean);
     if(x.swap&&typeof x.swap==='object'){c.swap={};for(const i in x.swap)if(EX[x.swap[i]]&&/^\d+$/.test(i))c.swap[i]=x.swap[i]}
     if(x.xtra&&typeof x.xtra==='object'){c.xtra={};for(const k in x.xtra)if(EX[k])c.xtra[k]=Math.max(0,Math.min(5,num(x.xtra[k])||0))}
+    if(DEL[c.id]&&DEL[c.id]>=c.ts)continue;if(merge&&(pend[c.id]||(S[c.id]&&(S[c.id].ts||0)>=c.ts)))continue;
     S[c.id]=c;queue(c);n++}
-  if(d.settings&&(d.settings.phase===1||d.settings.phase===2)){SET=Object.assign({},SET,{kind:'settings',phase:d.settings.phase,start:d.settings.start||SET.start});Promise.resolve(store.saveSet(SET)).catch(()=>{});applyPhase()}
+  for(const i in DEL){if(S[i]&&(S[i].ts||0)<=DEL[i]&&!pend[i]){delete S[i];Promise.resolve(store.del(i)).catch(()=>{});n++}}
+  if(JSON.stringify(DEL)!==JSON.stringify(SET.del||{}))saveSET({del:DEL});
+  if(d.settings&&(d.settings.phase===1||d.settings.phase===2)&&(!merge||fresh)){SET=Object.assign({},SET,{kind:'settings',phase:d.settings.phase,start:d.settings.start||SET.start});Promise.resolve(store.saveSet(SET)).catch(()=>{});applyPhase()}
+  return n}
+function backupJSON(){return JSON.stringify({app:'split2',v:1,exported:new Date().toISOString(),settings:SET,sessions:list()},null,1)}
+function backupCSV(){const rows=[['날짜','분할','단계','종목','세트','무게(kg)','반복','유산소(분)','허리통증','체중(kg)','체감']];
+  for(const s of list()){const dn=(PH[s.ph||1][s.day]||{}).n||s.day;let any=false;
+    for(const k in s.ex){(s.ex[k]||[]).forEach((x,i)=>{if(!x||!x.d)return;any=true;rows.push([s.date,dn,s.ph||1,(EX[k]||{n:k}).n,i+1,x.w==null?'':x.w,x.r==null?'':x.r,'','','',({e:'여유',m:'적당',h:'한계'})[x.q]||''])})}
+    rows.push([s.date,dn,s.ph||1,'(세션 요약)','','','',(s.cardio&&s.cardio.min)||'',s.pain||0,s.bw||''])}
+  return '\ufeff'+rows.map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n')}
+function markBackup(){SET=Object.assign({},SET,{kind:'settings',lastBackup:today()});Promise.resolve(store.saveSet(SET)).catch(()=>{});renderBk()}
+let driving=false,lastLoad=0;
+async function driveBackup(manual){if(driving)return;if(!gas()){if(manual)bkmsg('드라이브 연결이 아직 안 됐어요 — 연결 링크를 한 번 열어 주세요');return}
+  if(!list().length&&!forceDirty){if(manual)bkmsg('아직 저장할 기록이 없어요');return}driving=true;
+  try{if(manual)bkmsg('드라이브에 저장하는 중…');await gcall({a:'save',data:backupJSON()});
+    SET=Object.assign({},SET,{kind:'settings',lastDrive:today(),lastDriveTs:Date.now()});forceDirty=false;await store.saveSet(SET);setStatus('구글 드라이브에 저장됨 ✓');if(manual)bkmsg('구글 드라이브에 저장했어요');renderBk()}
+  catch(e){const msg='드라이브 저장 실패 — 인터넷이 되면 자동으로 다시 시도해요';if(manual)bkmsg(msg);else setStatus(msg);clearTimeout(adT);adT=setTimeout(autoDrive,60e3)}
+  finally{driving=false}}
+let forceDirty=false,adT=null;
+function dirty(){const lt=SET.lastDriveTs||0;return forceDirty||list().some(s=>(s.ts||0)>lt)}
+function autoDrive(){clearTimeout(adT);if(!gas()||!dirty())return;driveBackup(false)}
+function scheduleDrive(){clearTimeout(adT);adT=setTimeout(autoDrive,15e3)}
+async function driveLoad(manual){if(!gas()){if(manual)bkmsg('드라이브 연결이 아직 안 됐어요');return 0}lastLoad=Date.now();
+  try{if(manual)bkmsg('드라이브에서 불러오는 중…');const j=await gcall({a:'load'});
+    if(!j.data){if(manual)bkmsg('드라이브에 아직 저장된 기록이 없어요');return 0}
+    const n=applyBackup(JSON.parse(j.data),true);
+    if(manual)bkmsg(n?'드라이브에서 '+n+'개 기록을 가져왔어요':'이미 최신 상태예요');else if(n)setStatus('드라이브에서 '+n+'개 기록을 가져왔어요 ✓');
+    if(n){applyPhase();if(view==='week')renderWeek();if(view==='today')renderToday()}return n}
+  catch(e){if(manual)bkmsg('불러오기 실패 — 인터넷 연결을 확인해 주세요');return 0}}
+$('bkdrive').addEventListener('click',()=>{forceDirty=true;driveBackup(true)});
+$('bkload').addEventListener('click',()=>driveLoad(true));
+document.addEventListener('visibilitychange',()=>{const g=gas();if(!g||!loaded)return;
+  if(document.visibilityState==='hidden'){clearTimeout(queue.t);flush();if(dirty()&&navigator.sendBeacon){try{navigator.sendBeacon(g.u,new Blob([JSON.stringify({k:g.k,a:'save',data:backupJSON()})],{type:'text/plain'}))}catch(e){}}}
+  else if(Date.now()-lastLoad>5*60e3)driveLoad(false)});
+function renderBk(){const g=gas();$('drvtxt').textContent=g?'연결됨 — 기록하면 15초 뒤 자동으로 드라이브의 「운동기록 백업」 폴더에 저장되고, 앱을 열면 자동으로 불러와요. 누를 필요 없어요.':'아직 연결 전이에요. 받은 연결 링크를 이 폰에서 한 번 열면 자동 저장이 켜져요.';$('bkdrive').disabled=$('bkload').disabled=!g;const ld=SET.lastDrive;$('lastdr').textContent=ld?'마지막 드라이브 저장: '+fmtD(ld)+(SET.lastDriveTs?' '+pad(new Date(SET.lastDriveTs).getHours())+':'+pad(new Date(SET.lastDriveTs).getMinutes()):''):'';const l=SET.lastBackup;let t='';if(l){const d=Math.floor((pd(today())-pd(l))/864e5);t='마지막 백업: '+fmtD(l)+(d>30?' — 한 달이 지났어요, 다시 받아 두세요':'')}else if(list().length)t='아직 백업한 적이 없어요.';$('lastbk').textContent=t}
+async function saveFile(name,data){let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+  if(!dl){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkmsg('저장했어요: '+name+' (다운로드 폴더) — 구글 드라이브에도 올려 두세요');markBackup()}catch(e){bkmsg('저장 실패 — "백업 내용 복사"를 이용해 주세요')}return}
+  try{await dl.save({filename:name,data});bkmsg('저장했어요: '+name);markBackup()}catch(e){bkmsg('저장이 취소되었거나 실패했어요')}}
+$('bkjson').addEventListener('click',()=>saveFile('운동기록-백업-'+today()+'.json',backupJSON()));
+$('bkcsv').addEventListener('click',()=>saveFile('운동기록-'+today()+'.csv',backupCSV()));
+$('bkcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(backupJSON());bkmsg('복사했어요. 메모나 메일에 붙여넣어 보관하세요');markBackup()}catch(e){bkmsg('복사가 막혔어요 — 파일 저장을 이용해 주세요')}});
+$('bkfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(e){bkmsg('백업 파일을 읽을 수 없어요');return}
+  if(!d||d.app!=='split2'||!Array.isArray(d.sessions)){bkmsg('이 앱의 백업 파일이 아니에요');return}
+  const n=applyBackup(d,false);
   bkmsg(n+'개 세션을 불러왔어요');renderWeek()});
 $('hist').addEventListener('click',ev=>{const b=ev.target.closest('.del');if(!b)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='정말 삭제?';setTimeout(()=>{b.classList.remove('arm');b.textContent='삭제'},3000);return}
-  const id=b.dataset.id;delete pend[id];Promise.resolve(store.del(id)).then(()=>{delete S[id];forceDirty=true;scheduleDrive();renderWeek()}).catch(()=>setStatus('삭제 실패'))});
+  const id=b.dataset.id;delete pend[id];saveSET({del:Object.assign({},SET.del||{},{[id]:Date.now()})});Promise.resolve(store.del(id)).then(()=>{delete S[id];forceDirty=true;scheduleDrive();renderWeek()}).catch(()=>setStatus('삭제 실패'))});
 
 /* ---------- growth view ---------- */
 $('exsel').innerHTML=[1,2].map(n=>ORDER.map(d=>{const ex=PH[n][d].ex.filter(e=>n===1||!P1[d].ex.some(x=>x[0]===e[0]));return ex.length?'<optgroup label="'+n+'단계 · '+PH[n][d].n+'">'+ex.map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</optgroup>':''}).join('')).join('');
@@ -966,7 +986,7 @@ $('list').innerHTML='';
   const use=window.claude&&window.claude.use;
   let db=null,uid=null;
   if(use){try{db=await window.claude.use('db');const u=await window.claude.use('user');uid=u?await u.id():null}catch(e){db=null}}
-  if(!db||!uid){store=localStore();ready('이 기기 브라우저에만 저장돼요');return}
+  if(!db||!uid){store=localStore();ready(gas()?'구글 드라이브에 자동 저장돼요':'이 폰에만 저장 중 — 드라이브 연결 전');if(gas())driveLoad(false).then(()=>setTimeout(autoDrive,2000));return}
   const col=db.collection('data/users/'+uid);
   store={save:s=>col.doc(s.id).set(JSON.parse(JSON.stringify(s))),del:id=>col.doc(id).delete(),saveSet:t=>col.doc('_settings').set(t)};
   const tm=setTimeout(()=>setStatus('연결이 느려요… 기다리는 중'),10000);
