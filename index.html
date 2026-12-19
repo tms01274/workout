@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="2.5 (2026-12-19)">
+<meta name="app-version" content="2.6 (2026-12-19)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -211,6 +211,8 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .bar .tr{height:8px;border-radius:6px;background:var(--field);overflow:hidden}
 .bar .tr div{height:100%;border-radius:6px;background:var(--ac)}
 .bar em{font-style:normal;text-align:right;color:var(--mute)}
+.ichk{margin:8px 0 2px;font-size:13px;line-height:1.45;padding:7px 10px;border-radius:10px;background:var(--card2)}.ichk.ok{color:light-dark(#0b7a46,#4ee39a)}.ichk.hi{color:light-dark(#b42318,#ff8c86);background:color-mix(in srgb,var(--bad) 9%,var(--card2))}.ichk.lo{color:light-dark(#8a5a00,#ffcf66);background:color-mix(in srgb,var(--warn) 10%,var(--card2))}
+.sumchk{margin:10px 0;font-size:14px}.sumchk ul{margin:6px 0 0;padding-left:18px}.sumchk li{margin:4px 0;line-height:1.45}.sumchk li.hi{color:light-dark(#b42318,#ff8c86)}.sumchk li.lo{color:light-dark(#8a5a00,#ffcf66)}.sumchk li b{color:var(--ink)}
 .xnote{margin:6px 0 8px;font-size:13px;line-height:1.45;color:var(--mute)}
 .hist{list-style:none;padding:0;margin:0}
 .hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
@@ -741,6 +743,7 @@ function renderToday(){
     h+='<div class="tip '+g.c+'">'+esc((g.top?'그다음 ':'')+g.t)+'</div>';if(XNOTE[k])h+='<p class="xnote">'+esc(XNOTE[k])+'</p>';
     if(L)h+='<p class="last">지난번 '+fmtD(L.s.date)+': '+L.sets.map(x=>esc((x.w||0))+'×'+esc(x.r)).join(', ')+'</p>';
     let pw=g.w;for(let i=0;i<rows;i++){const x=sets[i]||{};const isT=T&&i===0;const j=Math.min(g.r.length-1,Math.max(0,i-T));const ph=isT?g.top.w:pw;const pr=isT?g.top.r:g.r[j];if(!isT&&x.w!=null&&!(g.w&&x.w>g.w*1.08))pw=x.w;h+='<div class="set'+(x.d?' done':'')+(isT?' top':'')+'" data-i="'+i+'"'+(x.q?' data-q="'+x.q+'"':'')+'><span class="n">'+(isT?'T':(i+1-T))+'</span><label><input inputmode="'+(SIGNED[k]?'text':'decimal')+'" aria-label="'+(i+1)+'세트 무게" data-f="w" value="'+(x.w!=null?esc(x.w):'')+'" placeholder="'+(ph!=null?ph:'')+'"><i>kg</i></label><label><input inputmode="numeric" aria-label="'+(i+1)+'세트 반복" data-f="r" value="'+(x.r!=null?esc(x.r):'')+'" placeholder="'+pr+'"><i>회</i></label><button class="ok" aria-label="'+(i+1)+'세트 완료">✓</button></div>'}
+    {const ic=ichk(k,sets);if(ic)h+='<p class="ichk '+ic.c+'">'+esc(ic.t)+'</p>'}
     h+='<button class="addset" data-k="'+k+'">+ 세트 추가</button>';
     if(alts.length)h+='<button class="swap" data-idx="'+idx+'" data-o="'+e[0]+'">'+(k!==e[0]?'⇄ 지금 '+esc(EX[k].n.split(' (')[0])+' · 다른 종목으로':'⇄ 기구가 없어요 → 다른 종목 '+alts.filter(x=>!NO(x)).length+'개')+'</button><div class="pick" hidden></div>';
     h+='</section>';
@@ -756,6 +759,24 @@ function renderToday(){
   $('list').innerHTML=h;
   document.querySelectorAll('#list .ex[data-k]').forEach(updProg);renderHero();
 }
+
+/* intensity check: logged sets vs this exercise's prescription (rep range + reps in reserve) */
+function ichk(k,arr){const e=EX[k];if(!e)return null;const a=(arr||[]).filter(x=>x&&x.d&&x.r>0);if(!a.length)return null;
+  const comp=e.rest>=120,rir=comp?'1~3회':'0~1회',goal=e.lo+'–'+e.hi+'회 · '+rir+' 남기기';
+  const sp=split(a,e),work=sp.work.length?sp.work:a,top=sp.work.length?sp.top:[];
+  const st=x=>x.r<e.lo?'h':(comp&&x.q==='h')?'h':(x.r>e.hi+2||(x.q==='e'&&(!comp||x.r>=e.hi)))?'l':'o';
+  const mw=Math.max(...work.map(x=>x.w||0)),atTop=work.filter(x=>(x.w||0)===mw);const hv=work.filter(x=>st(x)==='h');let lt=work.filter(x=>st(x)==='l'&&(x.w||0)>=mw);if(comp&&lt.length&&lt.every(x=>x.r<=e.hi+2)&&!atTop.every(x=>x.q==='e'))lt=[];const ok=work.filter(x=>!hv.includes(x)&&!lt.includes(x));
+  const W=x=>x.w==null?'':(x.w<0?'보조 '+kg(-x.w):x.w===0?'맨몸':kg(x.w));const tags=[];
+  const stp=e.inc>=2.5?2.5:e.inc;const pos=work.filter(x=>x.w>0&&!SIGNED[k]);
+  let rec=null;if(pos.length){const b=Math.max(...pos.map(x=>e1(x.w,x.r)));rec=Math.floor(b/(1+(e.lo+1+(comp?2:1))/30)/stp)*stp;if(DBX[k])rec=Math.min(rec,DBMAX())}
+  const okW=ok.filter(x=>x.w>0).map(x=>x.w);const bestOk=okW.length?Math.max(...okW):null;
+  if(top.length>1)tags.push('탑세트는 1번이면 충분해요');if(top.some(x=>x.q==='h'))tags.push('탑세트도 1회는 남기기');
+  
+  const uniq=l=>[...new Map(l.map(x=>[W(x)+'×'+x.r,x])).values()];
+  if(!hv.length&&!lt.length)return{c:'ok',t:'강도 ✓ 목표('+goal+')에 맞아요'+(tags.length?' · '+tags.join(' · '):'')};
+  if(hv.length){const minH=Math.min(...hv.filter(x=>x.w>0).map(x=>x.w));let sug=Math.max(rec||0,bestOk||0)||null;if(sug&&isFinite(minH)&&sug>=minH)sug=Math.max(stp,Math.round((minH-stp)/stp)*stp);return{c:'hi',t:uniq(hv).map(x=>W(x)+'×'+x.r+(x.q==='h'?'(한계)':'')).join(', ')+'은 무거워요 · 목표 '+goal+(sug?' → '+kg(sug)+' 정도가 맞아요':'')+(tags.length?' · '+tags.join(' · '):'')}}
+  const sug=rec&&rec>Math.max(...work.map(x=>x.w||0))?rec:null;
+  return{c:'lo',t:uniq(lt).map(x=>W(x)+'×'+x.r+(x.q==='e'?'(여유)':'')).join(', ')+'은 가벼워요 · 목표 '+goal+(sug?' → '+kg(sug)+'까지 올려도 돼요':' → 무게를 올려도 돼요')+(tags.length?' · '+tags.join(' · '):'')}}
 function summaryHTML(s){
   const ph=s.ph||SET.phase;let done=0,tot=0,vol=0;const prs=[];
   for(const k in s.ex){const a=(s.ex[k]||[]).filter(x=>x&&x.d&&x.r);done+=a.length;for(const x of a)if(x.w>0)vol+=x.w*x.r;
@@ -763,10 +784,12 @@ function summaryHTML(s){
     const prev=prevAll(k,s.id).filter(p=>p.s.date<s.date||(p.s.date===s.date&&p.s.id!==s.id));
     if(prev.length){const pb=Math.max(...prev.map(p=>Math.max(...p.sets.map(x=>e1(ld(k,x.w,p.s),x.r)))));if(best>pb+0.01)prs.push(EX[k].n.split(' (')[0]+' '+(Math.round(best*10)/10)+(SIGNED[k]&&!ld(k,0,s)?'회':'kg'))}}
   const D=(PH[ph]||P)[s.day]||{ex:[]};for(const e of (s.short?D.ex.slice(0,4):D.ex))tot+=isDeload(s.date)?Math.ceil(e[2]/2):e[2];
+  const chk=[];for(const k in s.ex){const ic=ichk(k,s.ex[k]);if(ic&&ic.c!=='ok')chk.push('<li class="'+ic.c+'"><b>'+esc(EX[k].n.split(' (')[0])+'</b> '+esc(ic.t)+'</li>')}
+  const mixed=Object.keys(s.ex).some(k=>{const a=(s.ex[k]||[]).filter(x=>x&&x.d&&x.r>0&&x.w!=null);const e=EX[k];if(!e||a.length<2)return false;const w=split(a,e).work;return new Set(w.map(x=>x.w)).size>1});
   const nx=ORDER.includes(s.day)?P[ORDER[(ORDER.indexOf(s.day)+1)%4]].n:null;
   if(!done){const m=monday(s.date);const wc=list().filter(x=>monday(x.date)===m).reduce((a,x)=>a+((x.cardio&&x.cardio.min)||0),0);
     return '<section class="sum"><h3>유산소 완료!</h3><div class="kpis"><div class="kpi"><b>'+((s.cardio&&s.cardio.min)||0)+'분</b><span>오늘</span></div><div class="kpi"><b>'+wc+'분</b><span>이번 주 합계</span></div><div class="kpi"><b>'+Math.max(0,150-wc)+'분</b><span>주 목표까지</span></div></div><p>'+(wc>=150?'이번 주 유산소 목표 달성!':'남은 유산소는 웨이트 후 20분씩 채우면 돼요.')+'</p><p id="sumdrive" style="font-size:13px;color:var(--mute)"></p></section>'}
-  return '<section class="sum"><h3>오늘 운동 완료!</h3><div class="kpis"><div class="kpi"><b>'+done+(tot?'/'+tot:'')+'</b><span>세트</span></div><div class="kpi"><b>'+Math.round(vol).toLocaleString()+'</b><span>총 볼륨 kg</span></div><div class="kpi"><b>'+((s.cardio&&s.cardio.min)||0)+'분</b><span>유산소</span></div></div>'+(prs.length?'<p><b>신기록 (추정 1RM)</b><br>'+prs.map(esc).join(' · ')+'</p>':'<p>신기록은 없지만, 꾸준함이 근육을 만들어요.</p>')+(nx?'<p>다음 운동: <b>'+nx+'</b> · 단백질과 수면 챙기기</p>':'')+'<p id="sumdrive" style="font-size:13px;color:var(--mute)"></p></section>';
+  return '<section class="sum"><h3>오늘 운동 완료!</h3><div class="kpis"><div class="kpi"><b>'+done+(tot?'/'+tot:'')+'</b><span>세트</span></div><div class="kpi"><b>'+Math.round(vol).toLocaleString()+'</b><span>총 볼륨 kg</span></div><div class="kpi"><b>'+((s.cardio&&s.cardio.min)||0)+'분</b><span>유산소</span></div></div>'+(prs.length?'<p><b>신기록 (추정 1RM)</b><br>'+prs.map(esc).join(' · ')+'</p>':'<p>신기록은 없지만, 꾸준함이 근육을 만들어요.</p>')+(chk.length?'<div class="sumchk"><b>강도 체크</b><ul>'+chk.join('')+'</ul>'+(mixed?'<p class="xnote">팁: 워밍업 뒤 작업 세트는 같은 무게로 하면 다음 목표 계산이 더 정확해져요</p>':'')+'</div>':'<p class="ichk ok">모든 종목 강도가 목표 범위에 맞았어요 ✓</p>')+(nx?'<p>다음 운동: <b>'+nx+'</b> · 단백질과 수면 챙기기</p>':'')+'<p id="sumdrive" style="font-size:13px;color:var(--mute)"></p></section>';
 }
 function upd(fn){const s=getSes(true);fn(s);s.ts=Date.now();queue(s)}
 $('banners').addEventListener('click',ev=>{if(ev.target.id==='goPhase')setPhase(SET.phase===1?2:1);if(ev.target.id==='skipDl'){SET=Object.assign({},SET,{kind:'settings',deloadSkip:'b'+SET.phase+'-'+phaseWeek(cur.date)});Promise.resolve(store.saveSet(SET)).catch(()=>{});renderToday()}});
