@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="2.2 (2026-12-18)">
+<meta name="app-version" content="2.3 (2026-12-19)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -30,7 +30,10 @@ button,input,select,label,a{touch-action:manipulation}
 #bar{flex:none;position:relative;z-index:20}
 #tdot{position:fixed;z-index:99;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(239,75,79,.85);border:3px solid #fff;pointer-events:none}
 #tinfo{position:fixed;z-index:99;left:8px;right:8px;top:50%;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.85);color:#fff;font-size:14px;pointer-events:none}
-#foot{flex:none;height:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line)}
+#foot{flex:none;min-height:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line)}
+#feel{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:3px solid var(--ac);box-shadow:0 -6px 18px rgba(0,0,0,.08)}#feel p{margin:0 0 8px;font-weight:800;font-size:16px}
+#feel .fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:8px}#feel .tq{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:800;font-size:17px;line-height:1.1}#feel .tq small{display:block;font-size:11px;font-weight:500;color:var(--mute);margin-top:3px}
+#feel .tq.sel[data-q=e]{background:var(--ca);border-color:var(--ca);color:#fff}#feel .tq.sel[data-q=m]{background:var(--up);border-color:var(--up);color:#fff}#feel .tq.sel[data-q=h]{background:var(--bad);border-color:var(--bad);color:#fff}#feel .tq.sel small{color:#fff}#feel #fx{border:0;background:none;color:var(--mute);font-size:18px;min-height:58px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -41,7 +44,7 @@ button,input,select,label,a{touch-action:manipulation}
 <button role="tab" id="t-week" aria-selected="false" data-v="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h2v2h10V4h2v2h1a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h1zm-0 6v9h14v-9zm2 2h3v3H7z"/></svg>이번 주</button>
 <button role="tab" id="t-grow" aria-selected="false" data-v="grow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM4 15l5-5 4 4 6-7 1.5 1.3-7.4 8.7-4.1-4.1-3.6 3.6z"/></svg>성장</button>
 </nav>
-<div id="timer" aria-live="polite"><button id="tp" aria-label="휴식 30초 추가"><b id="tt">0:00</b><small id="tl">눌러서 +30초</small></button><button class="tq" data-q="e">여유<small>3회+</small></button><button class="tq" data-q="m">적당<small>1~2회</small></button><button class="tq" data-q="h">한계<small>0회</small></button><button id="tx" aria-label="타이머 닫기">✕</button></div>
+<div id="timer" aria-live="polite"><button id="tp" aria-label="휴식 30초 추가"><b id="tt">0:00</b><small id="tl">눌러서 +30초</small></button><button id="tx" aria-label="타이머 닫기">✕</button></div>
 </div>
 <div id="app">
 
@@ -263,7 +266,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 </main>
 
 <style>
-#timer{position:absolute;left:0;right:0;bottom:0;top:0;z-index:21;background:var(--ink);color:var(--bg);padding:calc(4px + env(safe-area-inset-top)) 10px 4px;display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr)) 46px;gap:6px;align-items:center;visibility:hidden;border-bottom:1px solid var(--line)}
+#timer{position:absolute;left:0;right:0;bottom:0;top:0;z-index:21;background:var(--ink);color:var(--bg);padding:calc(4px + env(safe-area-inset-top)) 10px 4px;display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px;align-items:center;visibility:hidden;border-bottom:1px solid var(--line)}
 #timer.on{visibility:visible}
 #timer #tp{min-height:46px;border:0;background:none;color:inherit;text-align:left;padding:0 2px;display:flex;flex-direction:column;justify-content:center;line-height:1.05}
 #timer #tp b{font:800 30px/1 var(--num);font-variant-numeric:tabular-nums}
@@ -275,7 +278,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 #timer.end{background:var(--ca);color:#fff}
 </style>
 </div>
-<div id="foot" aria-hidden="true"></div>
+<div id="foot"><div id="feel" hidden><p id="fq">방금 세트 어땠어요?</p><div class="fb"><button class="tq" data-q="e">여유<small>3회+ 더 가능</small></button><button class="tq" data-q="m">적당<small>1~2회 더</small></button><button class="tq" data-q="h">한계<small>더는 못 함</small></button><button id="fx" aria-label="나중에">✕</button></div></div></div>
 <div id="tdot" hidden></div><div id="tinfo" hidden></div>
 <div id="mv" hidden role="dialog" aria-modal="true" aria-labelledby="mvt"><div class="mvbg"></div><div class="mvs"><div class="mvh"><b id="mvt"></b><button id="mvx" aria-label="닫기">✕</button></div><svg id="mvsvg" viewBox="0 0 160 122" aria-hidden="true"></svg><ul id="mvc"></ul><a id="mvy" target="_blank" rel="noopener">▶ 유튜브에서 영상으로 보기</a></div></div>
 
@@ -790,7 +793,7 @@ $('list').addEventListener('click',ev=>{
   upd(s=>{const a=s.ex[k]=s.ex[k]||[];const q=a[i]&&a[i].q;a[i]={w:num(wi.value),r:num(ri.value),d:on};if(on&&q)a[i].q=q});
   if(on&&!row.classList.contains('top')){const E2=EX[k],rv=num(ri.value),wv=num(wi.value);if(rv!=null&&rv>=E2.lo&&wv!=null)sec.querySelectorAll('.set').forEach(r=>{if(+r.dataset.i>i&&!r.classList.contains('top')){const w=r.querySelector('[data-f=w]');if(w.value==='')w.placeholder=wv}})}
   updProg(sec);renderHero();renderPlate(sec);
-  if(on){const old=(getSes(false).ex[k]||[])[i];lastSet={k,i};document.querySelectorAll('#timer .tq').forEach(b=>b.classList.toggle('sel',!!(old&&old.q===b.dataset.q)));startTimer(EX[k].rest,EX[k].n)}
+  if(on){const old=(getSes(false).ex[k]||[])[i];lastSet={k,i};showFeel(k,i,old&&old.q);startTimer(EX[k].rest,EX[k].n)}else if(lastSet&&lastSet.k===k&&lastSet.i===i)hideFeel()
 });
 
 let lastToday=today();
@@ -825,7 +828,10 @@ function setFeel(k,i,v){const sec=document.querySelector('.ex[data-k="'+k+'"]');
 function startTimer(sec,name){tEnd=Date.now()+sec*1000;$('tl').textContent='휴식 · 눌러서 +30초';$('timer').className='on';clearInterval(tInt);tick();tInt=setInterval(tick,250)}
 function tick(){const r=Math.max(0,Math.round((tEnd-Date.now())/1000));$('tt').textContent=Math.floor(r/60)+':'+pad(r%60);if(r===0){$('timer').className='on end';$('tl').textContent='다음 세트!';clearInterval(tInt);beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
 $('tp').addEventListener('click',()=>{if($('timer').classList.contains('end')){tEnd=Date.now()+30000;$('timer').className='on';tInt=setInterval(tick,250)}else tEnd+=30000;tick()});
-$('timer').addEventListener('click',ev=>{const b=ev.target.closest('.tq');if(!b||!lastSet)return;const was=b.classList.contains('sel');document.querySelectorAll('#timer .tq').forEach(x=>x.classList.remove('sel'));if(!was)b.classList.add('sel');setFeel(lastSet.k,lastSet.i,was?null:b.dataset.q)});
+let feelT=null;
+function showFeel(k,i,q){clearTimeout(feelT);$('fq').textContent=EX[k].n+' '+(i+1)+'세트, 어땠어요?';document.querySelectorAll('#feel .tq').forEach(b=>b.classList.toggle('sel',q===b.dataset.q));$('feel').hidden=false}
+function hideFeel(){clearTimeout(feelT);$('feel').hidden=true}
+$('feel').addEventListener('click',ev=>{if(ev.target.closest('#fx')){hideFeel();return}const b=ev.target.closest('.tq');if(!b||!lastSet)return;const was=b.classList.contains('sel');document.querySelectorAll('#feel .tq').forEach(x=>x.classList.remove('sel'));if(!was)b.classList.add('sel');setFeel(lastSet.k,lastSet.i,was?null:b.dataset.q);if(!was){clearTimeout(feelT);feelT=setTimeout(hideFeel,700)}});
 $('tx').addEventListener('click',()=>{clearInterval(tInt);$('timer').className=''});
 
 /* ---------- week view ---------- */
@@ -981,7 +987,7 @@ $('exsel').addEventListener('change',renderGrow);
 
 /* ---------- tabs ---------- */
 let view='today';
-function show(v){view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const x of ['today','week','grow'])$('v-'+x).hidden=x!==v;
+function show(v){view=v;if(v!=='today')hideFeel();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const x of ['today','week','grow'])$('v-'+x).hidden=x!==v;
   if(!loaded)return;if(v==='today')renderToday();if(v==='week')renderWeek();if(v==='grow')renderGrow()}
 document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)});
 
