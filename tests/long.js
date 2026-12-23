@@ -5,7 +5,7 @@ window.LONG=(opts)=>{const T=window.__t;const EX=T.EX;let seed=opts.seed||7;cons
   const P=T.P();let date=new Date('2027-01-04');const log={};const days=['UA','LA','UB','LB'];
   for(let n=0;n<opts.n;n++){const day=days[n%4];date=new Date(date.getTime()+(n%2?2:1)*864e5);if(date.getDay()===1)date=new Date(date.getTime()+864e5);
     const ds=date.toISOString().slice(0,10);T.cur.date=ds;T.cur.day=day;const dl=T.isDeload(ds);const ex={};
-    for(const e of P[day].ex){const k=e[0];const E=EX[k];if(!E)continue;const g=T.suggest(k);const weeks=n/4;
+    for(const e of P[day].ex){const k=e[0];const E=EX[k];if(!E||k==='grip')continue;const g=T.suggest(k);const weeks=n/4;
       const T1=(start[k]||60)*(1+gain*weeks);const comp=E.rest>=120;const rir=comp?2:1;
       let w=g.w;if(w==null){w=T1/(1+(E.hi+rir)/30);const st=T.stepOf(k);w=Math.round(w/st)*st;if(T.DBX[k])w=Math.min(w,20)}
       const sets=[];const ns=dl?Math.ceil(E.s/2):E.s;const tgt=g.r||[];

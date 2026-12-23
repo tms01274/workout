@@ -1,4 +1,4 @@
-# 코칭 로직 자동 점검 — 사용법: python3 tests/run_scen.py  (28개 상황, 모두 ✅여야 함)
+# 코칭 로직 자동 점검 — 사용법: python3 tests/run_scen.py  (33개 상황, 모두 ✅여야 함)
 import threading, http.server, functools, json, sys, os
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE)  # repo root (index.html)
 from playwright.sync_api import sync_playwright
