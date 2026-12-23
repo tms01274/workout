@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="3.4 (2026-12-23)">
+<meta name="app-version" content="3.5 (2026-12-23)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -548,7 +548,7 @@ const ALTS={bench:['dbbench','smbench','mchest','pushup'],csrow:['dbrow','cbrow'
  pushd:['opush','skull','ohext'],opush:['pushd','skull','cohext'],lpl:['gobsq','hack','smsplit'],lcurl:['sllc','scurl','cbcurl'],sllc:['lcurl','scurl','cbcurl'],
  split:['rlunge','stepup','smsplit'],rlunge:['split','stepup','smsplit'],lext2:['gobsq','stepup'],abd:['cbabd','band','add'],calf2:['smcalf','lpcalf','sdcalf'],hlr:['ckr','rcrunch'],ckr:['hlr','rcrunch'],smcalf:['calf2','lpcalf','sdcalf']};
 const ORDER=['UA','LA','UB','LB'];
-const XNOTE={lext1:'드롭세트: 마지막 세트를 실패 1~2회 전까지 한 뒤, 쉬지 않고 무게를 25% 줄여 다시 실패 1~2회 전까지',lext2:'드롭세트: 마지막 세트 후 쉬지 않고 무게 25%↓ → 다시 실패 1~2회 전까지',abd:'드롭세트: 마지막 세트 후 쉬지 않고 한두 칸 내려 → 다시 실패 1~2회 전까지',hlr:'골반을 살짝 말아 올리고 반동 없이 · 허리가 당기거나 아프면 바로 멈추고 데드버그로 · 무게칸은 비우거나 0(발목 중량은 +)',ckr:'등을 패드에 붙이고 골반을 말아 올리기 · 허리 아프면 중단',rcrunch:'허리를 벤치에 붙인 채 골반만 말아 올리기',grip:'카프레이즈 세트 사이 쉬는 시간에 번갈아 하면 시간 추가 없음 · 무게칸에 악력기 단계(2, 3…)를 적고 약한 손 기준으로 · 15회를 다 채우면 다음 단계로'};const SIGNED={pullup:1,npull:1};
+const XNOTE={lext1:'드롭세트: 마지막 세트를 실패 1~2회 전까지 한 뒤, 쉬지 않고 무게를 25% 줄여 다시 실패 1~2회 전까지',lext2:'드롭세트: 마지막 세트 후 쉬지 않고 무게 25%↓ → 다시 실패 1~2회 전까지',abd:'드롭세트: 마지막 세트 후 쉬지 않고 한두 칸 내려 → 다시 실패 1~2회 전까지',hlr:'골반을 살짝 말아 올리고 반동 없이 · 허리가 당기거나 아프면 바로 멈추고 데드버그로 · 무게칸은 비우거나 0(발목 중량은 +)',ckr:'등을 패드에 붙이고 골반을 말아 올리기 · 허리 아프면 중단',rcrunch:'허리를 벤치에 붙인 채 골반만 말아 올리기',grip:'카프레이즈 세트 사이 쉬는 시간에 번갈아 하면 시간 추가 없음 · 무게칸에 악력기 단계(2, 3…)를 적고 약한 손 기준으로 · 2단계 45kg, 3단계 68kg(+50%)라 3단계는 1~3회부터 · 15회를 다 채우면 다음 단계로'};const SIGNED={pullup:1,npull:1};
 const ALTX={incdb:'스미스 인클라인 프레스',dbpress:'머신 숄더프레스',dbrow:'체스트 서포티드 로우'};
 const DBX={dbbench:1,dbcurl:1,gobsq:1,dbfly:1,dbrdf:1,sdcalf:1,stepup:1,incdb:1,dbpress:1,dbrow:1,split:1,rlunge:1,hammer:1,icurl:1,lat1:1,ohext:1};const DBMAX=()=>SET.dbmax||20;const DBREP=20;
 const PLATE={smbench:0,inbb:20,hack:0,smohp:0,smsplit:0,skull:10,bench:20,bbcurl:10,hipth:20,lph:0,lpl:0,sminc:0,smcalf:0,lpcalf:0,calf1:0,calf2:0};const PL=[20,15,10,5,2.5];/* gym plates: 20·15·10·5·2.5 (no 25, no 1.25) → plate-loaded lifts move in 5kg steps */
@@ -572,7 +572,7 @@ const rs=t=>t>=60?Math.floor(t/60)+'분'+(t%60?' '+t%60+'초':''):t+'초';
 const e1=(w,r)=>w>0?w*(1+r/30):r;
 const ld=(k,w,s)=>SIGNED[k]?(((s&&s.bw)||lastBW()||0)?((s&&s.bw)||lastBW())+(w||0):0):(w||0);
 const kg=w=>w==null?'–':(Math.round(w*10)/10)+'kg';
-const LEVEL={grip:1};/* weight field = resistance level (gripper 단계), not kg */const LV=w=>w==null?'–':w+'단계';const GRIPMAX=()=>SET.gripmax||3;
+const LEVEL={grip:1};/* weight field = resistance level (gripper 단계), not kg */const GKG={1:23,2:45,3:68,4:91,5:102,6:113,7:125,8:136,9:147};/* 알파그립 단계별 장력 */const LV=w=>w==null?'–':w+'단계'+(GKG[w]?'('+GKG[w]+'kg)':'');const GRIPMAX=()=>SET.gripmax||3;
 
 let S={};let loaded=false;let busySet=false;let store=null;let cur={date:today(),day:null};
 
@@ -657,15 +657,18 @@ function topSug(k,h,e){let L=null;for(let i=h.length-1;i>=0&&i>=h.length-3;i--){
   if(q==='h'&&r>=3&&!pain)return{w,r:3,t:'탑세트: 지난번 '+kg(w)+'×'+r+'가 한계였어요 → 같은 무게로 더 여유 있게 3회'};
   return{w,r:Math.min(3,r+1),t:'탑세트: '+kg(w)+' 유지, '+Math.min(3,r+1)+'회 목표 (1~2회 여유 남기기)'+(pain?' · 허리 통증으로 증량 보류':'')}}
 function levelSug(k){const e=EX[k];const h=prevFor(k,sid(cur.date,cur.day));const MX=GRIPMAX();
-  if(!h.length)return{w:Math.min(3,MX),r:Array(e.s).fill(e.lo),t:'2단계로 15회까지 하신다니 '+LV(Math.min(3,MX))+'로 '+e.lo+'회부터 — '+e.lo+'회가 안 나오면 2단계로 15회',c:''};
-  const L=h[h.length-1];const a=L.sets.filter(x=>x.r>0);const w=Math.max(...a.map(x=>x.w||0));const top=a.filter(x=>(x.w||0)===w);const avg=top.reduce((t,x)=>t+x.r,0)/top.length;
-  if(isDeload())return{w,r:Array(e.s).fill(e.lo),t:'디로드 — '+LV(w)+' 그대로, 세트 절반, 여유 있게',c:''};
+  /* alpha grip levels: kg differ a lot (2단계 45 → 3단계 68 = +50%), so the first reps at a new level are estimated from the last level (Epley) */
+  const estR=(fw,fr,tw)=>GKG[fw]&&GKG[tw]?Math.max(1,Math.floor(30*(GKG[fw]*(1+fr/30)/GKG[tw]-1))):e.lo;
+  const neg=' · 못 닫으면 반대 손으로 닫아 주고 3~5초 버티며 펴기(네거티브)';
+  if(!h.length){const r0=estR(2,15,3);return{w:Math.min(3,MX),r:Array(e.s).fill(r0),t:LV(3)+'는 '+LV(2)+'보다 50% 무거워요 → 닫을 수 있는 만큼 '+r0+'~3회부터'+neg+' · 끝나고 '+LV(2)+'로 15회 1세트 더 하면 좋아요',c:''}}
+  const L=h[h.length-1];const a=L.sets.filter(x=>x.r>0);const w=Math.max(...a.map(x=>x.w||0));const top=a.filter(x=>(x.w||0)===w);
+  if(isDeload())return{w,r:Array(e.s).fill(Math.max(1,Math.min(...top.map(x=>x.r)))),t:'디로드 — '+LV(w)+' 그대로, 세트 절반, 여유 있게',c:''};
   const all=top.length>=e.s&&top.every(x=>x.r>=e.hi);
-  if(all&&w<MX)return{w:w+1,r:Array(e.s).fill(e.lo),t:'모든 세트 '+e.hi+'회 달성 → '+LV(w+1)+'로 올려서 '+e.lo+'회부터',c:'up'};
+  if(all&&w<MX){const r0=estR(w,e.hi,w+1);return{w:w+1,r:Array(e.s).fill(Math.max(r0,1)),t:'모든 세트 '+e.hi+'회 달성 → '+LV(w+1)+'로 올려서 '+(r0<e.lo?r0+'회부터 1회씩'+neg:r0+'회부터'),c:'up'}}
   if(all&&w>=MX){const top2=top.every(x=>x.r>=20);return{w,r:Array(e.s).fill(Math.min(20,e.hi+5)),t:top2?LV(w)+'로 20회까지 채웠어요 → 3초 천천히 펴기로 어렵게 · 더 센 악력기가 생기면 알려 주세요':'가진 악력기 중 가장 센 '+LV(w)+' — 20회까지 횟수로 진행',c:'up'}}
-  if(avg<e.lo-2&&w>1)return{w:w-1,r:Array(e.s).fill(e.hi-3),t:LV(w)+'에서 '+e.lo+'회가 아직 어려워요 → '+LV(w-1)+'로 '+(e.hi-3)+'회 이상, 15회 채우면 다시 '+LV(w),c:'down'};
-  const r=[];for(let i=0;i<e.s;i++){const x=top[i]||top[top.length-1];r.push(Math.min(w>=MX?20:e.hi,Math.max(e.lo,(x?x.r:e.lo)+1)))}
-  return{w,r,t:LV(w)+' 유지 · 세트마다 1회씩 더 (목표 '+r.join('/')+'회)',c:''}}
+  const r=[];for(let i=0;i<e.s;i++){const x=top[i]||top[top.length-1];r.push(Math.min(w>=MX?20:e.hi,(x?x.r:1)+1))}
+  const low=Math.max(...top.map(x=>x.r))<e.lo;
+  return{w,r,t:LV(w)+' 유지 · 세트마다 1회씩 더 (목표 '+r.join('/')+'회)'+(low?' · '+e.lo+'회가 될 때까지는 짧게 강하게'+neg+' · 끝에 '+LV(w-1)+'로 15회 1세트':''),c:''}}
 function stepOf(k){const e=EX[k];return PLATE[k]!=null?5:(e&&e.inc>=2.5?2.5:(e?e.inc:2.5))}
 function suggest(k){const g=suggest1(k);const e=EX[k];if(e&&g.w>0&&PLATE[k]!=null){const st=5;const v=g.c==='down'?Math.floor(g.w/st+1e-9)*st:Math.round(g.w/st)*st;if(v!==g.w){const ow=g.w;g.w=v;if(g.t)g.t=g.t.split(kg(ow)).join(kg(v))}}return g}
 function suggest1(k){const g=suggest0(k);const e=EX[k];if(!e||isDeload()||g.w==null||g.w<=0||SIGNED[k])return g;
@@ -828,7 +831,7 @@ function briefHTML(s,D){if(s.fin||!D.ex.length)return'';const b=[];
   else if(lastGap()>=10)b.push('오랜만이에요 — 첫 세트는 가볍게 감 잡고 시작');
   const fi=Math.floor(new Date(cur.date).getTime()/864e5)%FOCUS.length;b.push('오늘의 포인트: '+FOCUS[fi]);
   return '<section class="ex brief"><h3>오늘의 코칭</h3><ul>'+b.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'}
-function coachSet(k,i){const e=EX[k];if(LEVEL[k]){const x=((getSes(false)||{ex:{}}).ex[k]||[])[i];if(!x||!x.r)return'';return x.r>=e.hi?e.hi+'회 다 채웠어요 ✓ 모든 세트 채우면 다음엔 한 단계 올려요':x.r<e.lo?'단계가 높아요 — 다음 세트는 한 단계 낮게':'좋아요, 끝까지 꽉 쥐고 1초 멈추기'}const a=((getSes(false)||{ex:{}}).ex[k]||[]);const x=a[i];if(!e||!x||!x.d||!x.r)return'';const comp=e.rest>=120,stp=PLATE[k]!=null?5:e.inc>=2.5?2.5:e.inc;
+function coachSet(k,i){const e=EX[k];if(LEVEL[k]){const x=((getSes(false)||{ex:{}}).ex[k]||[])[i];if(!x||!x.r)return'';return x.r>=e.hi?e.hi+'회 다 채웠어요 ✓ 모든 세트 채우면 다음엔 한 단계 올려요':x.r<e.lo?'짧고 강하게 좋아요 — 끝까지 닫고 1초, 펼 때 3초 버티기':'좋아요, 끝까지 꽉 쥐고 1초 멈추기'}const a=((getSes(false)||{ex:{}}).ex[k]||[]);const x=a[i];if(!e||!x||!x.d||!x.r)return'';const comp=e.rest>=120,stp=PLATE[k]!=null?5:e.inc>=2.5?2.5:e.inc;
   const done=a.filter(y=>y&&y.d&&y.r);const sp=split(done,e);const isTop=sp.work.length&&sp.top.includes(x);const g=suggest(k);
   const w=x.w,W=v=>v==null?'':v<0?'보조 '+kg(-v):v===0?'맨몸':kg(v);const left=Math.max(0,(isDeload()?Math.ceil(e.s/2):e.s)+(g.top?1:0)-done.length);
   let m;
