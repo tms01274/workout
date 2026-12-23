@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="3.1 (2026-12-23)">
+<meta name="app-version" content="3.2 (2026-12-23)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -782,12 +782,14 @@ function ichk(k,arr){const e=EX[k];if(!e)return null;const a=(arr||[]).filter(x=
   const comp=e.rest>=120,rir=comp?'1~3회':'0~1회',goal=e.lo+'–'+e.hi+'회 · '+rir+' 남기기';
   const sp=split(a,e),work=sp.work.length?sp.work:a,top=sp.work.length?sp.top:[];
   const first=x=>work.find(y=>y.w===x.w)===x,okBefore=x=>work.some(y=>y!==x&&y.w===x.w&&work.indexOf(y)<work.indexOf(x)&&y.r>=e.lo);
-  const st=x=>x.r<e.lo?((!first(x)&&okBefore(x)&&x.r>=e.lo-2)?'o':'h'):(comp&&x.q==='h'&&!(okBefore(x)&&x===work[work.length-1]))?'h':(x.r>e.hi+2||(x.q==='e'&&(!comp||x.r>=e.hi)))?'l':'o';
-  const mw=Math.max(...work.map(x=>x.w||0)),atTop=work.filter(x=>(x.w||0)===mw);const hv=work.filter(x=>st(x)==='h');let lt=work.filter(x=>st(x)==='l'&&(x.w||0)>=mw);if(comp&&lt.length&&lt.every(x=>x.r<=e.hi+2)&&!atTop.every(x=>x.q==='e'))lt=[];const ok=work.filter(x=>!hv.includes(x)&&!lt.includes(x));
+  const avgAt=w=>{const l=work.filter(y=>y.w===w);return l.reduce((t,y)=>t+y.r,0)/l.length};
+  const st=x=>x.r<e.lo?((!first(x)&&okBefore(x)&&(x.r>=e.lo-2||avgAt(x.w)>=e.lo))?'o':'h'):(comp&&x.q==='h'&&!(okBefore(x)&&x===work[work.length-1]))?'h':(x.r>e.hi+2||(x.q==='e'&&(!comp||x.r>=e.hi)))?'l':'o';
+  const mw=Math.max(...work.map(x=>x.w||0)),atTop=work.filter(x=>(x.w||0)===mw);const hv=work.filter(x=>st(x)==='h');let lt=work.filter(x=>st(x)==='l'&&(x.w||0)>=mw);if(comp&&lt.length&&lt.every(x=>x.r<=e.hi+2)&&!atTop.every(x=>x.q==='e'))lt=[];if(lt.length&&lt.every(x=>x.r<=e.hi+2)&&lt.length*2<atTop.length)lt=[];const ok=work.filter(x=>!hv.includes(x)&&!lt.includes(x));
   const W=x=>x.w==null?'':(x.w<0?'보조 '+kg(-x.w):x.w===0?'맨몸':kg(x.w));const tags=[];
   const stp=PLATE[k]!=null?5:e.inc>=2.5?2.5:e.inc;const pos=work.filter(x=>x.w>0&&!SIGNED[k]);
   let rec=null;if(pos.length){const b=Math.max(...pos.map(x=>e1(x.w,x.r)));rec=Math.floor(b/(1+(e.lo+1+(comp?2:1))/30)/stp)*stp;if(DBX[k])rec=Math.min(rec,DBMAX())}
   const okW=ok.filter(x=>x.w>0).map(x=>x.w);const bestOk=okW.length?Math.max(...okW):null;
+  {const ov=work.find((y,i)=>y.r>e.hi&&work.slice(i+1).some(z=>z.w===y.w&&z.r<e.lo));if(ov)tags.push((work.indexOf(ov)+1)+'세트를 범위 넘게('+ov.r+'회) 해서 뒤 세트가 떨어졌어요 → '+e.hi+'회에서 멈추면 뒤 세트가 유지돼요')}
   if(top.length>1)tags.push('탑세트는 1번이면 충분해요');if(top.some(x=>x.q==='h'))tags.push('탑세트도 1회는 남기기');
   
   const uniq=l=>[...new Map(l.map(x=>[W(x)+'×'+x.r,x])).values()];
