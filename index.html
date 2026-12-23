@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="2.9 (2026-12-23)">
+<meta name="app-version" content="3.0 (2026-12-23)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -162,6 +162,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .pb.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .plt{margin:10px 0 6px;font-size:14px}.plt b{font:800 20px/1 var(--num)}
 .pls{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.plim{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}.plim>span{flex-basis:100%}.plim label{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--ink)}.plim select{font-size:16px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 4px}
 .pl{display:grid;place-items:center;width:34px;border-radius:5px;color:#fff;font:800 14px/1 var(--num);background:#555}
 .pl.p25{height:64px;background:#d93838}.pl.p20{height:60px;background:#2f6fe0}.pl.p15{height:54px;background:#e0b020;color:#222}.pl.p10{height:48px;background:#2a9d55}.pl.p5{height:40px;background:#eee;color:#222}.pl.p2_5{height:34px;background:#d93838}.pl.p1_25{height:30px;background:#888}
 .ready h3 .meta{font-size:12px}
@@ -711,12 +712,18 @@ function pickerHTML(o,idx){const cur0=slotKey(getSes(false)||{},o,idx);const all
   +'<div class="cadd"><input id="cname" maxlength="30" placeholder="목록에 없으면 직접 입력 (예: 체스트프레스 머신)" aria-label="직접 추가할 종목 이름"><button class="cab" data-o="'+o+'" data-idx="'+idx+'">추가</button></div>'
   +(gone.length?'<details class="gone"><summary>없다고 표시한 종목 '+gone.length+'개</summary>'+gone.map(x=>'<div class="po"><span class="pc" style="opacity:.6">'+esc(EX[x].n)+'</span><button class="nob" data-yes="'+x+'" data-o="'+o+'" data-idx="'+idx+'">다시 있음</button></div>').join('')+'</details>':'')
   +'<label class="once"><input type="checkbox" id="onceOnly"> 오늘만 바꾸기</label>'}
-function plates(w,bar){let side=(w-bar)/2;if(side<0)return null;const out=[];for(const p of PL){while(side>=p-1e-9){out.push(p);side-=p}}return{out,rest:Math.round(side*2*100)/100}}
+function plMax(){return SET.plmax||{}}
+function plates(w,bar){const side=Math.round((w-bar)/2*100)/100;if(side<0)return null;const mx=plMax();const lim=PL.map(p=>mx[p]==null?99:mx[p]);
+  let best=null;const cur=[];(function go(i,left,n){if(best&&(best.rest<1e-9)&&n>=best.n)return;
+    if(i===PL.length){const r=Math.round(left*100)/100;if(!best||r<best.rest-1e-9||(Math.abs(r-best.rest)<1e-9&&n<best.n))best={rest:r,n,out:cur.slice()};return}
+    const p=PL[i];const c=Math.min(lim[i],Math.floor(left/p+1e-9));for(let j=c;j>=0;j--){for(let t=0;t<j;t++)cur.push(p);go(i+1,left-j*p,n+j);cur.length-=j}})(0,side,0);
+  return{out:best.out,rest:Math.round(best.rest*2*100)/100}}
 function plateTarget(sec){const rows=[...sec.querySelectorAll('.set')];const r=rows.find(x=>!x.classList.contains('done'))||rows[rows.length-1];if(!r)return null;const i=r.querySelector('[data-f=w]');return num(i.value!==''?i.value:i.placeholder)}
 function renderPlate(sec){const box=sec.querySelector('.plate');if(!box||box.hidden)return;const k=sec.dataset.k;const bar=num(box.dataset.bar!=null?box.dataset.bar:PLATE[k]);const w=plateTarget(sec);
   const bars=[20,15,10,0];let h='<div class="plbar">'+bars.map(b=>'<button class="pb'+(b===bar?' sel':'')+'" data-bar="'+b+'">'+(b?'바 '+b+'kg':'바 없음·기구')+'</button>').join('')+'</div>';
   if(w==null||w<=0)h+='<p class="last">무게를 먼저 적어 주세요.</p>';else{const r=plates(w,bar);if(!r)h+='<p class="last">'+kg(w)+'는 바 무게보다 가벼워요.</p>';else{
     h+='<p class="plt"><b>'+kg(w)+'</b> = '+(bar?'바 '+bar+'kg + ':'')+'한쪽에</p><div class="pls">'+(r.out.length?r.out.map(p=>'<span class="pl p'+String(p).replace('.','_')+'">'+p+'</span>').join(''):'<span class="last">원판 없음</span>')+'</div>'+(r.rest?'<p class="last">원판으로 정확히 안 맞아요 (양쪽 합계 '+r.rest+'kg 부족). 가장 가까운 무게: '+kg(w-r.rest)+'</p>':'')}}
+  const mx=plMax();h+='<div class="plim"><span>오늘 있는 원판 (한쪽 기준)</span>'+PL.map(p=>'<label>'+p+'<select data-plmax="'+p+'">'+['',0,1,2,3,4,5,6,8].map(v=>'<option value="'+v+'"'+(String(mx[p]??'')===String(v)?' selected':'')+'>'+(v===''?'충분':v+'개')+'</option>').join('')+'</select></label>').join('')+'</div>';
   box.innerHTML=h}
 function warmSets(w,k){if(!w||w<=0||SIGNED[k])return null;const st=PLATE[k]!=null?5:EX[k].inc>=2.5?2.5:1;return[[.5,8],[.7,4],[.85,2]].map(([p,r])=>[Math.max(st,rnd(w*p,st)),r]).filter((x,i,a)=>x[0]<w&&(!i||x[0]>a[i-1][0]))}
 function setsTotal(){let n=0;document.querySelectorAll('#list .ex[data-k]').forEach(e=>n+=e.querySelectorAll('.set').length);return n}
@@ -853,6 +860,7 @@ $('list').addEventListener('input',ev=>{const t=ev.target;
   else if(t.id==='pain'){$('pv').textContent=t.value+' / 10';$('pwarn').hidden=+t.value<6;upd(s=>{s.pain=+t.value})}
 });
 $('list').addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset&&t.dataset.plmax){const m=Object.assign({},plMax());if(t.value==='')delete m[t.dataset.plmax];else m[t.dataset.plmax]=+t.value;saveSET({plmax:m});document.querySelectorAll('#list .plate:not([hidden])').forEach(b=>renderPlate(b.closest('.ex')));return}
   if(t.id==='ctype')upd(s=>{s.cardio=s.cardio||{};s.cardio.type=t.value});
   else if(t.dataset.core!=null)upd(s=>{s.core=s.core||[];s.core[+t.dataset.core]=t.checked});
   else if(t.dataset.warm!=null)upd(s=>{s.warm=s.warm||[];s.warm[+t.dataset.warm]=t.checked});
