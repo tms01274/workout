@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="3.5 (2026-12-23)">
+<meta name="app-version" content="3.6 (2026-12-24)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -217,6 +217,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .brief ul{margin:6px 0 0;padding-left:18px}.brief li{margin:5px 0;font-size:14px;line-height:1.5}.brief{border-left:4px solid var(--ac)}
 #fc{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--card2));font-size:14px;line-height:1.45;font-weight:600}
 .coachr{margin:10px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 10%,var(--card2));font-size:14px;line-height:1.55}
+.glist{list-style:none;margin:8px 0 0;padding:0}.glist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.glist li:first-child{border-top:0}.gn{flex:1;min-width:0}.gn b{display:block;font-size:15px}.gn span{font-size:13px;color:var(--mute)}.gc{font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}.gc.up{color:var(--ca)}.gc.flat,.gc.new{color:var(--mute)}.gc.down{color:var(--bad)}.gbtn{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:16px}.gempty{color:var(--mute);font-size:14px}
 .xnote{margin:6px 0 8px;font-size:13px;line-height:1.45;color:var(--mute)}
 .hist{list-style:none;padding:0;margin:0}
 .hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
@@ -266,10 +267,10 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .log span:last-child{color:var(--mute);text-align:right}
 </style>
 <main class="wrap" id="v-grow" hidden>
+<section class="card"><h2>종목별 성장 <small class="h2s">처음 → 최근 최고 세트</small></h2><p id="gsum" style="margin:6px 0 2px;font-size:15px"></p><p class="xnote" style="margin-top:2px">같은 무게에서 횟수가 늘어도 성장이에요 · 📈를 누르면 기록 흐름을 봐요</p><ul class="glist" id="glist"></ul></section>
+<section class="card" id="gdet" hidden><div class="calh"><h2 id="gname" style="margin:0;text-align:left;flex:1"></h2><button class="del caltog" id="gclose">닫기</button></div><div style="color:var(--mute);font-size:14px;margin-top:8px">최근 최고 세트</div><div class="big" id="e1">–</div><div class="delta" id="e1d"></div><svg id="chart" role="img" aria-label="최고 세트 무게 추이"></svg><p class="xnote" id="e1rm"></p><h3 style="margin:14px 0 6px;font-size:15px">세션별 기록</h3><div class="log" id="exlog"></div></section>
 <section class="card rep"><div class="calh"><button class="cn" id="rprev" aria-label="이전 달">‹</button><h2 id="rmon" style="margin:0"></h2><button class="cn" id="rnext" aria-label="다음 달">›</button></div><div id="rep"></div></section>
-<select id="exsel" aria-label="종목 선택"></select>
-<section class="card"><div style="color:var(--mute);font-size:14px">추정 1RM (최고 세트 기준)</div><div class="big" id="e1">–</div><div class="delta" id="e1d"></div><svg id="chart" role="img" aria-label="추정 1RM 추이"></svg></section>
-<section class="card"><h2>세션별 기록</h2><div class="log" id="exlog"></div></section>
+<select id="exsel" aria-label="종목 선택" hidden></select>
 </main>
 
 <style>
@@ -1004,8 +1005,8 @@ function renderRep(){repM=repM||ym(today());$('rmon').textContent=mLabel(repM)+'
     let best=before.length?Math.max(...before.map(p=>p.v)):null;for(const p of inm){if(best!=null&&p.v>best+0.01)prs++;best=best==null?p.v:Math.max(best,p.v)}
     if(before.length){const pb=Math.max(...before.map(p=>p.v)),mb=Math.max(...inm.map(p=>p.v));const g=(mb-pb)/pb*100;if(g>0.5)gains.push([EX[k].n.split(' (')[0],g]);else if(inm.filter(p=>p.n).length>=3)stuck.push(EX[k].n.split(' (')[0])}}
   gains.sort((x,y)=>y[1]-x[1]);
-  $('rep').innerHTML=(cm?'<p class="last" style="margin:8px 0 0">진행 중인 달이라 지난달 1~'+upTo+'일과 비교해요</p>':'')+'<div class="rgrid"><div><b>'+a.ses+'회'+pct(a.ses,b.ses)+'</b><span>웨이트 세션</span></div><div><b>'+Math.round(a.vol).toLocaleString()+pct(a.vol,b.vol)+'</b><span>총 볼륨 kg</span></div><div><b>'+a.car+'분'+pct(a.car,b.car)+'</b><span>유산소</span></div><div><b>'+prs+'개</b><span>신기록 (추정 1RM)</span></div></div>'
-   +'<div class="rl"><h4>많이 늘어난 종목</h4>'+(gains.length?'<ul>'+gains.slice(0,3).map(g=>'<li>'+esc(g[0])+' <b style="color:var(--ca)">+'+g[1].toFixed(1)+'%</b></li>').join('')+'</ul>':'<p class="last">비교할 지난 기록이 쌓이면 보여줘요.</p>')+'</div>'
+  $('rep').innerHTML=(cm?'<p class="last" style="margin:8px 0 0">진행 중인 달이라 지난달 1~'+upTo+'일과 비교해요</p>':'')+'<div class="rgrid"><div><b>'+a.ses+'회'+pct(a.ses,b.ses)+'</b><span>웨이트 세션</span></div><div><b>'+a.sets+'세트'+pct(a.sets,b.sets)+'</b><span>완료한 세트</span></div><div><b>'+a.car+'분'+pct(a.car,b.car)+'</b><span>유산소</span></div><div><b>'+prs+'개</b><span>신기록</span></div></div>'
+   +'<div class="rl"><h4>지난달보다 많이 늘어난 종목</h4>'+(gains.length?'<ul>'+gains.slice(0,3).map(g=>'<li>'+esc(g[0])+' <b style="color:var(--ca)">+'+g[1].toFixed(1)+'%</b></li>').join('')+'</ul>':'<p class="last">다음 달부터 지난달과 비교해 보여줘요.</p>')+'</div>'
    +(stuck.length?'<div class="rl"><h4>정체 중인 종목</h4><p class="last" style="font-size:14px">'+stuck.slice(0,4).map(esc).join(' · ')+(stuck.length>4?' 외 '+(stuck.length-4)+'개':'')+' — 이 달에 3회 이상 했지만 이전 최고를 못 넘었어요. 수면·단백질을 점검하고, 계속되면 디로드나 대체 종목을 써 보세요.</p></div>':'')
    +(a.pain!=null?'<div class="rl"><h4>허리 통증 평균</h4><p class="last" style="font-size:14px">'+a.pain.toFixed(1)+' / 10'+(b.pain!=null?' (지난달 '+b.pain.toFixed(1)+')':'')+(a.pain<=2&&b.pain!=null&&b.pain<=2?' · 두 달 연속 낮아요, 복귀 계획을 의논해 볼 만해요':'')+'</p></div>':'')}
 $('rprev').addEventListener('click',()=>{repM=addM(repM,-1);renderRep()});$('rnext').addEventListener('click',()=>{repM=addM(repM,1);renderRep()});
@@ -1081,17 +1082,31 @@ $('hist').addEventListener('click',ev=>{const b=ev.target.closest('.del');if(!b)
 /* ---------- growth view ---------- */
 $('exsel').innerHTML=[1,2].map(n=>ORDER.map(d=>{const ex=PH[n][d].ex.filter(e=>n===1||!P1[d].ex.some(x=>x[0]===e[0]));return ex.length?'<optgroup label="'+n+'단계 · '+PH[n][d].n+'">'+ex.map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</optgroup>':''}).join('')).join('');
 let pts=[];
+let gk=null;
+function gW(k,x){return LEVEL[k]?(x.w==null?'단계 미입력':LV(x.w)):x.w==null?'':x.w<0?'보조 '+kg(-x.w):x.w===0?'맨몸':kg(x.w)}
+function gBest(k,sets,s){return sets.reduce((m,x)=>{const v=LEVEL[k]?x.w*100+x.r:e1(ld(k,x.w,s),x.r);return !m||v>m.v?{w:x.w,r:x.r,v}:m},null)}
+function gHist(k){const out=[];for(const s of list()){if(s.lite)continue;const sets=(s.ex[k]||[]).filter(x=>x&&x.d&&x.r);if(!sets.length)continue;out.push(Object.assign(gBest(k,sets,s),{d:s.date,sets,dl:!!s.dl}))}return out}
+function gChange(k,h){if(h.length<2)return{t:'처음',c:'new'};const f=h[0],l=h[h.length-1];
+  if(l.w>f.w)return{t:'+'+(LEVEL[k]?(l.w-f.w)+'단계':kg(Math.round((l.w-f.w)*10)/10)),c:'up'};
+  if(l.w===f.w){const d=l.r-f.r;return d>0?{t:'+'+d+'회',c:'up'}:d===0?{t:'그대로',c:'flat'}:{t:d+'회',c:'down'}}
+  if(l.v>=f.v)return{t:'힘 ▲',c:'up'};const ic=ichk(k,f.sets);return(l.v>=f.v*0.95||(ic&&ic.c==='hi'))?{t:'무게 조정',c:'flat'}:{t:'▼',c:'down'}}
 function renderGrow(){renderRep();
-  const k=$('exsel').value,E=EX[k];pts=[];
-  for(const s of list()){const sets=(s.ex[k]||[]).filter(x=>x&&x.d&&x.r);if(!sets.length)continue;const b=Math.max(...sets.map(x=>e1(ld(k,x.w,s),x.r)));pts.push({d:s.date,v:b,sets})}
-  const bw=pts.length&&pts.every(p=>p.sets.every(x=>!x.w));
-  if(!pts.length){$('e1').textContent='–';$('e1d').textContent='이 종목은 아직 기록이 없어요';$('exlog').innerHTML='';draw();return}
-  const last=pts[pts.length-1].v,first=pts[0].v;
-  $('e1').textContent=bw?Math.round(last)+'회':Math.round(last*10)/10+'kg';
-  const dlt=last-first;$('e1d').style.color=dlt<0?'var(--mute)':'var(--ca)';$('e1d').textContent=pts.length>1?(dlt>=0?'▲ ':'▼ ')+Math.abs(Math.round(dlt*10)/10)+(bw?'회':'kg')+' (첫 기록 대비 '+(first?Math.round(dlt/first*100):0)+'%)':'기록이 쌓이면 변화를 보여줘요';
-  $('exlog').innerHTML=pts.slice().reverse().map(p=>'<div><span>'+fmtD(p.d)+'</span><span>'+p.sets.map(x=>esc(x.w||0)+'×'+esc(x.r)).join(', ')+'</span></div>').join('');
-  draw();
-}
+  const ks={};for(const s of list())for(const k in s.ex)if(EX[k]&&(s.ex[k]||[]).some(x=>x&&x.d&&x.r))ks[k]=s.date;
+  const keys=Object.keys(ks).sort((a,b)=>ks[b]<ks[a]?-1:ks[b]>ks[a]?1:0);
+  if(!keys.length){$('glist').innerHTML='<li class="gempty">운동을 기록하면 종목별 성장이 여기 쌓여요.</li>';$('gdet').hidden=true;return}
+  let nUp=0,nCmp=0;$('glist').innerHTML=keys.map(k=>{const h=gHist(k);if(!h.length)return'';const l=h[h.length-1],c=gChange(k,h);if(h.length>1)nCmp++;if(c.c==='up')nUp++;
+    return '<li><div class="gn"><b>'+esc(EX[k].n.split(' (')[0])+'</b><span>'+esc(gW(k,l))+'×'+l.r+'회 · '+h.length+'번 기록'+(h.length>1?' · 처음 '+esc(gW(k,h[0]))+'×'+h[0].r:'')+'</span></div><em class="gc '+c.c+'">'+esc(c.t)+'</em><button class="gbtn" data-k="'+k+'" aria-label="그래프">📈</button></li>'}).join('');
+  $('gsum').innerHTML=nCmp?'<b style="color:var(--ca)">'+nUp+'개 종목 성장 중</b> · 두 번 이상 한 종목 '+nCmp+'개 중':'아직 종목마다 기록이 1번씩이에요 — 같은 루틴이 한 바퀴 더 돌면 변화가 보여요';
+  if(gk&&ks[gk])gDetail(gk);else $('gdet').hidden=true}
+function gDetail(k){gk=k;const h=gHist(k);if(!h.length){$('gdet').hidden=true;return}$('gdet').hidden=false;$('gname').textContent=EX[k].n.split(' (')[0];
+  const l=h[h.length-1],f=h[0],c=gChange(k,h);$('e1').textContent=gW(k,l)+' × '+l.r+'회';
+  $('e1d').style.color=c.c==='up'?'var(--ca)':'var(--mute)';$('e1d').textContent=h.length>1?'처음 '+gW(k,f)+'×'+f.r+'회 → '+c.t:'두 번째 기록부터 변화가 보여요';
+  $('e1rm').textContent=LEVEL[k]||l.w<=0?'':'참고: 힘 추정치(1RM) '+kg(Math.round(f.v))+(h.length>1?' → '+kg(Math.round(l.v)):'')+' — 실제로 든 무게가 아니라 무게와 횟수로 계산한 값이에요';
+  pts=h.map(p=>({d:p.d,v:p.w,r:p.r}));
+  $('exlog').innerHTML=h.slice().reverse().map(p=>'<div><span>'+fmtD(p.d)+(p.dl?' · 디로드':'')+'</span><span>'+p.sets.map(x=>esc(LEVEL[k]?x.w+'단계':x.w||0)+'×'+esc(x.r)).join(', ')+'</span></div>').join('');
+  draw()}
+$('glist').addEventListener('click',ev=>{const b=ev.target.closest('.gbtn');if(!b)return;gDetail(b.dataset.k);$('gdet').scrollIntoView({behavior:'smooth',block:'start'})});
+$('gclose').addEventListener('click',()=>{gk=null;$('gdet').hidden=true});
 function draw(){const svg=$('chart');const W=svg.clientWidth||320,H=220,pl=40,pr=10,pt=14,pb=26;
   if(pts.length<1){svg.innerHTML='';return}
   const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1){lo-=1;hi+=1}const padv=(hi-lo)*.15;lo-=padv;hi+=padv;
@@ -1099,10 +1114,10 @@ function draw(){const svg=$('chart');const W=svg.clientWidth||320,H=220,pl=40,pr
   let g='';for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">'+(hi-lo<12?v.toFixed(1):Math.round(v))+'</text>'}
   const d=pts.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p.v)).join(' ');
   g+='<path d="'+d+'" fill="none" stroke="var(--up)" stroke-width="3" stroke-linejoin="round"/>';
-  g+=pts.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="4" fill="var(--up)"/>').join('');
+  g+=pts.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="4" fill="var(--up)"/>'+(p.r!=null?'<text x="'+x(i)+'" y="'+(y(p.v)-9)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">'+p.r+'회</text>':'')).join('');
   const lb=[0,pts.length-1].filter((v,i,a)=>a.indexOf(v)===i);g+=lb.map(i=>'<text x="'+x(i)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+(i===0&&pts.length>1?'start':'end')+'" fill="currentColor" opacity=".6">'+fmtD(pts[i].d)+'</text>').join('');
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g}
-const ro=new ResizeObserver(()=>{if(!$('v-grow').hidden)draw()});ro.observe($('chart'));
+const ro=new ResizeObserver(()=>{if(!$('v-grow').hidden&&!$('gdet').hidden)draw()});ro.observe($('chart'));
 $('exsel').addEventListener('change',renderGrow);
 
 /* ---------- tabs ---------- */
