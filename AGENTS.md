@@ -27,7 +27,7 @@
 
 1. `index.html`을 고친다. `<script>` 안은 `node --check`로 문법 확인
 2. 브라우저 자동 테스트(Playwright 등)로 화면 오류·콘솔 오류가 없는지 확인. 드라이브는 `script.google.com` 요청을 가짜 응답으로 바꿔 저장·불러오기·합치기를 시험
-   - 코칭(다음 목표·강도 체크)을 건드렸으면 `python3 tests/run_scen.py`(33개 모두 ✅)와 `python3 tests/run_long.py '{"seed":7}'`(씨앗 7·11·23 — 왕복 0, 마지막 무게가 이상적 무게 근처)를 돌린다. 앱 주소에 `?test`를 붙이면 `window.__t`로 계산 함수가 열린다
+   - 코칭(다음 목표·강도 체크)을 건드렸으면 `python3 tests/run_scen.py`(36개 모두 ✅)와 `python3 tests/run_long.py '{"seed":7}'`(씨앗 7·11·23 — 왕복 0, 마지막 무게가 이상적 무게 근처)를 돌린다. 앱 주소에 `?test`를 붙이면 `window.__t`로 계산 함수가 열린다
 3. 버전 올리기: `index.html`의 `<meta name="version">`과 `sw.js`의 캐시 이름 `workout-vX.Y`
 4. `docs/인수인계서.md`의 해당 부분과 9장 업데이트 기록을 고친다
 5. 변경 파일을 한 번에 커밋해서 main에 올린다 → GitHub Pages가 1분 안에 반영
