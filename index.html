@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="4.1 (2026-12-26)">
+<meta name="app-version" content="4.2 (2026-12-27)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -238,16 +238,40 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .cal .d.x{background:none}.cal .d.td{outline:2px solid var(--ac);outline-offset:-2px}
 .cal .d .dots{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px}.cal .d .ct{font:800 12px/1.1 var(--sans,inherit);letter-spacing:-.03em;white-space:nowrap}.cal .d.off{opacity:.45}
 .calk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:10px 0 0}.calk i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px}
+.wkh{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.wkring{position:relative;width:120px;height:120px}.wkring svg{width:120px;height:120px;display:block}
+.wkc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.wkc b{font:800 34px/1 var(--num)}.wkc span{font-size:12px;color:var(--mute);margin-top:2px}
+.wkside{display:flex;flex-direction:column;gap:12px}.wkt{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute)}.wkt b{font:800 22px/1 var(--num);color:var(--ink)}
+.wks small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.mb{height:8px;border-radius:6px;background:var(--field);overflow:hidden;margin-top:6px}.mb i{display:block;height:100%;border-radius:6px;background:var(--ca)}
+.seg{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin-top:6px}.seg i{height:8px;border-radius:2px;background:var(--field)}.seg i.on{background:var(--up)}.seg i.dl{background:color-mix(in srgb,var(--warn) 35%,var(--field))}.seg i.dl.on{background:var(--warn)}
+.wkmsg{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;padding:10px 12px;border-radius:12px;background:var(--card2)}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}.lg.u{background:var(--up)}.lg.l{background:var(--lo)}.lg.c{background:var(--ca)}.calk .lg:first-child{margin-left:0}
+.cal .d.du{background:color-mix(in srgb,var(--up) 22%,var(--card2))}.cal .d.dlw{background:color-mix(in srgb,var(--lo) 22%,var(--card2))}.cal .d.dc{background:color-mix(in srgb,var(--ca) 18%,var(--card2))}
+.heat{display:grid;grid-template-columns:22px repeat(12,minmax(0,1fr));gap:3px;margin-top:10px;font-size:10px;color:var(--mute)}.heat i{aspect-ratio:1;border-radius:4px;background:var(--field)}.heat i.u{background:var(--up)}.heat i.l{background:var(--lo)}.heat i.c{background:var(--ca)}.heat i.f{background:none}.heat i.off{opacity:.4}.heat i.td{outline:2px solid var(--ink);outline-offset:-1px}.heat span{display:flex;align-items:center}
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin-top:10px}.rg{text-align:center;font-size:12px}.rg svg{width:56px;height:56px;display:block;margin:0 auto 4px}.rg b{display:block;font-size:13px;font-weight:700;line-height:1.2}.rg small{color:var(--mute);font-size:11px}
+.ghero h2{margin:0 0 2px}.gbig{display:flex;align-items:baseline;gap:8px}.gbig b{font:800 46px/1 var(--num);color:var(--ca)}.gbig span{font-size:15px;font-weight:700}
+.gstack{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--field);margin:12px 0 8px}.gstack i{display:block;height:100%}
+.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.gleg b{color:var(--ink)}
+#wvol{width:100%;height:150px;display:block;margin-top:8px}
+.glist .gr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}.glist .spk{width:64px;height:26px;flex:none}.glist .gc{font-style:normal;font-size:13px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.gc.up{color:var(--ca);background:color-mix(in srgb,var(--ca) 14%,transparent)}.gc.flat{color:var(--mute);background:var(--card2)}.gc.down{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}.gc.new{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}
+.glist .gbtn{flex:none;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:700}
+.hist .hd{display:inline-block;min-width:34px;text-align:center;font-size:12px;font-weight:800;color:#fff;border-radius:7px;padding:2px 6px;margin-right:6px;vertical-align:1px}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .rgrid div{background:var(--card2);border-radius:14px;padding:12px}.rgrid b{display:block;font:800 26px/1.1 var(--num)}.rgrid span{font-size:12px;color:var(--mute)}.rgrid em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px}
 .rl{margin:12px 0 0;font-size:14px}.rl h4{margin:0 0 6px;font-size:14px}.rl li{margin:2px 0}.rl ul{margin:0;padding-left:18px}
 .del.arm{border-color:var(--bad);color:var(--bad)}
 </style>
 <main class="wrap" id="v-week" hidden>
-<div class="kpis"><div class="kpi"><b id="k-ses">0/4</b><span>웨이트 세션</span></div><div class="kpi"><b id="k-car">0분</b><span>유산소 / 150분</span></div><div class="kpi"><b id="k-wk">1주차</b><span id="k-wk2">디로드까지</span></div></div>
+<section class="card wkh"><div class="wkring"><svg id="wring" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="wkc"><b id="k-ses">0/4</b><span>이번 주</span></div></div>
+<div class="wkside"><div class="wks"><div class="wkt"><span>유산소</span><b id="k-car">0분</b></div><div class="mb"><i id="carbar"></i></div><small>목표 150분</small></div>
+<div class="wks"><div class="wkt"><span>디로드까지</span><b id="k-wk">0회</b></div><div class="seg" id="dlseg"></div><small id="k-wk2"></small></div></div>
+<p class="wkmsg" id="wkmsg"></p></section>
 <p id="bwline" style="margin:0 2px 4px;font-size:15px"></p>
-<section class="card"><div class="calh"><button class="cn" id="cprev" aria-label="이전 달">‹</button><h2 id="cmon" style="margin:0"></h2><button class="cn" id="cnext" aria-label="다음 달">›</button><button class="del caltog" id="caltog">달력 ▾</button></div><p id="streak" class="streak"></p><div class="cal" id="cal"></div><p class="calk">상A·상B = 상체 A·B · 하A·하B = 하체 A·B · 흐린 날 = 월요일 휴관</p></section>
-<section class="card"><h2>이번 주 부위별 세트 <small class="h2s">완료 / 목표</small></h2><div id="bars" class="bars"></div></section>
+<section class="card"><div class="calh"><button class="cn" id="cprev" aria-label="이전 달">‹</button><h2 id="cmon" style="margin:0"></h2><button class="cn" id="cnext" aria-label="다음 달">›</button><button class="del caltog" id="caltog">달력 ▾</button></div><p id="streak" class="streak"></p><div class="cal" id="cal"></div><p class="calk"><i class="lg u"></i>상체 <i class="lg l"></i>하체 <i class="lg c"></i>유산소 · 흐린 날 = 월요일 휴관</p></section>
+<section class="card"><h2>최근 12주 <small class="h2s">한 칸 = 하루</small></h2><div class="heat" id="heat"></div><p class="calk" id="heatk"></p></section>
+<section class="card"><h2>이번 주 부위별 세트 <small class="h2s">원이 차면 목표 달성</small></h2><div id="bars" class="rings"></div></section>
 <section class="card"><h2>최근 기록</h2><ul class="hist" id="hist"></ul><button class="del phb" id="histmore" style="width:100%;margin-top:8px" hidden>더 보기</button></section>
 <details class="card setd" id="setd"><summary><span>설정 · 백업</span><small id="setsum"></small></summary><div class="sg"><h3>구글 드라이브</h3><p id="drvtxt" style="margin:4px 0 10px;font-size:14px;color:var(--mute)"></p><div class="two"><button class="del phb" id="bkdrive">지금 드라이브에 저장</button><button class="del phb" id="bkload">드라이브에서 불러오기</button></div><span id="lastdr" style="display:block;margin-top:8px;font-size:13px;color:var(--mute)"></span></div>
 <div class="sg"><h3>프로그램</h3><div id="ph"></div></div><div class="sg"><h3>파일로 보관</h3>
@@ -269,7 +293,9 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .log span:last-child{color:var(--mute);text-align:right}
 </style>
 <main class="wrap" id="v-grow" hidden>
-<section class="card"><h2>종목별 성장 <small class="h2s">처음 → 최근 최고 세트</small></h2><p id="gsum" style="margin:6px 0 2px;font-size:15px"></p><p class="xnote" style="margin-top:2px">같은 무게에서 횟수가 늘어도 성장이에요 · 📈를 누르면 기록 흐름을 봐요</p><ul class="glist" id="glist"></ul></section>
+<section class="card ghero"><div id="gsum"></div><div class="gstack" id="gstack"></div><div class="gleg" id="gleg"></div></section>
+<section class="card"><h2>주별 운동량 <small class="h2s">완료 세트 · 최근 8주</small></h2><svg id="wvol" role="img" aria-label="주별 완료 세트"></svg><p class="calk"><i class="lg u"></i>상체 <i class="lg l"></i>하체</p></section>
+<section class="card"><h2>종목별 성장 <small class="h2s">선 = 힘 추정치 흐름</small></h2><p class="xnote" style="margin-top:2px">같은 무게에서 횟수가 늘어도 성장이에요 · 「기록」을 누르면 자세히 봐요</p><ul class="glist" id="glist"></ul></section>
 <section class="card" id="gdet" hidden><div class="calh"><h2 id="gname" style="margin:0;text-align:left;flex:1"></h2><button class="del caltog" id="gclose">닫기</button></div><div style="color:var(--mute);font-size:14px;margin-top:8px">최근 최고 세트</div><div class="big" id="e1">–</div><div class="delta" id="e1d"></div><svg id="chart" role="img" aria-label="최고 세트 무게 추이"></svg><p class="xnote" id="e1rm"></p><h3 style="margin:14px 0 6px;font-size:15px">세션별 기록</h3><div class="log" id="exlog"></div></section>
 <section class="card rep"><div class="calh"><button class="cn" id="rprev" aria-label="이전 달">‹</button><h2 id="rmon" style="margin:0"></h2><button class="cn" id="rnext" aria-label="다음 달">›</button></div><div id="rep"></div></section>
 <select id="exsel" aria-label="종목 선택" hidden></select>
@@ -982,20 +1008,29 @@ $('feel').addEventListener('click',ev=>{if(ev.target.closest('#fx')){hideFeel();
 $('tx').addEventListener('click',()=>{clearInterval(tInt);$('timer').className=''});
 
 /* ---------- week view ---------- */
+function ringSVG(v,t,col,sz,sw){const r=(sz-sw)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,t?v/t:0));return '<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="var(--field)" stroke-width="'+sw+'"/>'+(f>0?'<circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(c*f).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/>':'')}
+const dayCls=ss=>ss.some(z=>z.day[0]==='U'&&doneSets(z)>0)?'u':ss.some(z=>z.day[0]==='L'&&doneSets(z)>0)?'l':ss.some(z=>z.cardio&&z.cardio.min)?'c':'';
 function renderWeek(){
   const m=monday(today());const ws=list().filter(s=>monday(s.date)===m);
   const ses=ws.filter(s=>ORDER.includes(s.day)&&doneSets(s)>0).length;
   const car=ws.reduce((a,s)=>a+((s.cardio&&s.cardio.min)||0),0);
   $('k-ses').textContent=ses+'/'+GOAL();$('k-car').textContent=car+'분';
+  $('wring').innerHTML=ringSVG(ses,GOAL(),ses>=GOAL()?'var(--ca)':'var(--up)',120,12);$('carbar').style.width=Math.min(100,car/150*100)+'%';
+  {const left=GOAL()-ses,nd=nextDay(today());$('wkmsg').innerHTML=ses>=GOAL()?'🎉 이번 주 목표 달성! 남은 날은 쉬거나 유산소':'이번 주 '+left+'번 남았어요 · 다음은 <b style="color:'+dayCol(nd)+'">'+esc((P[nd]||{}).n||'')+'</b>'}
   const wk=phaseWeek();
-  const pn=phaseN(today()+'~');$('k-wk').textContent=pn+'회';const toD=(20-pn%24+24)%24;$('k-wk2').textContent=pn>=48?'단계 교체 시기':isDeload(today())?'지금 디로드 구간':'디로드까지 '+(toD||24)+'회';
+  const pn=phaseN(today()+'~');$('k-wk').textContent=pn+'회';const toD=(20-pn%24+24)%24;$('k-wk').textContent=isDeload(today())?'지금':(toD||24)+'회';$('k-wk2').textContent=pn>=48?'단계 교체 시기':isDeload(today())?'디로드 구간 — 무게·세트 절반':'24회 중 '+(pn%24)+'회째 · 노란 칸이 디로드';
+  $('dlseg').innerHTML=Array.from({length:24},(_,i)=>'<i class="'+(i>=20?'dl ':'')+(i<pn%24?'on':'')+'"></i>').join('');
   $('ph').innerHTML='<p style="margin:0 0 10px">지금 <b>'+SET.phase+'단계</b> · 웨이트 '+phaseN(today()+'~')+'회 / 48회 · 운동 횟수로 진행해요 (21~24회째, 45~48회째는 디로드). 일정이 빠져도 밀리지 않아요.</p><div class="goal"><span>주간 목표</span>'+[3,4].map(g=>'<button class="gb'+(GOAL()===g?' sel':'')+'" data-g="'+g+'">주 '+g+'회</button>').join('')+'</div><div class="goal"><span>덤벨 최대</span><input id="dbmax" type="number" inputmode="decimal" value="'+DBMAX()+'" aria-label="덤벨 최대 무게 kg"><span>kg</span></div><div class="two">'+[1,2].map(n=>'<button class="del phb'+(n===SET.phase?' cur':'')+'" data-n="'+n+'"'+(n===SET.phase?' disabled':'')+'>'+n+'단계'+(n===SET.phase?' (진행 중)':'로 바꾸기')+'</button>').join('')+'</div><p style="margin:10px 0 0;font-size:13px;color:var(--mute)">'+(SET.phase===1?'2단계 변경: 로우·숄더프레스·랫풀다운·팔·힙·카프 등 보조 종목을 비슷한 근육을 쓰는 다른 동작으로':'1단계로 돌아가면 예전 기록에서 바로 이어서 제안해요')+'</p>';
   const TGT=tgt();if(isDeload(today()))for(const m in TGT)TGT[m]=Math.ceil(TGT[m]/2);const cnt={};for(const s of ws)for(const k in s.ex){const e=EX[k];if(!e)continue;const n=(s.ex[k]||[]).filter(x=>x&&x.d).length;for(const mm in e.m)cnt[mm]=(cnt[mm]||0)+n}
-  $('bars').innerHTML=Object.keys(MUS).map(mm=>{const v=cnt[mm]||0,t=TGT[mm]||1;const pct=Math.min(100,v/t*100);return'<div class="bar"><span>'+MUS[mm]+'</span><div class="tr"><div style="width:'+pct+'%;background:'+(v>=t?'var(--ca)':'var(--up)')+'"></div></div><em>'+v+'/'+t+'</em></div>'}).join('');
+  $('bars').innerHTML=Object.keys(MUS).map(mm=>{const v=cnt[mm]||0,t=TGT[mm]||1;return'<div class="rg"><svg viewBox="0 0 56 56" aria-hidden="true">'+ringSVG(v,t,v>=t?'var(--ca)':'var(--up)',56,7)+'<text x="28" y="33" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">'+(v>=t?'✓':v)+'</text></svg><b>'+MUS[mm]+'</b><small>'+v+' / '+t+'세트</small></div>'}).join('');
+  /* last 12 weeks, one square per day */
+  {const m0=pd(monday(today()));m0.setDate(m0.getDate()-77);let h='';const by={};for(const z of list())(by[z.date]=by[z.date]||[]).push(z);let n=0;
+   for(let r=0;r<7;r++){h+='<span>'+'월화수목금토일'[r]+'</span>';for(let c=0;c<12;c++){const d=new Date(m0);d.setDate(d.getDate()+c*7+r);const k=ds(d);if(k>today()){h+='<i class="f"></i>';continue}const cl=dayCls(by[k]||[]);if(cl==='u'||cl==='l')n++;h+='<i class="'+cl+(k===today()?' td':'')+(d.getDay()===CLOSED&&!cl?' off':'')+'" title="'+k+'"></i>'}}
+   $('heat').innerHTML=h;$('heatk').innerHTML='<i class="lg u"></i>상체 <i class="lg l"></i>하체 <i class="lg c"></i>유산소 · 12주 동안 웨이트 <b>'+n+'</b>회'}
   renderBk();renderCal();
   const bw=lastBW();$('bwline').textContent=bw?'최근 체중 '+bw+'kg · 단백질 목표 하루 약 '+Math.round(bw*1.6)+'g (1.6g/kg)':'';$('bwline').hidden=!bw;
   const real=list().filter(s=>doneSets(s)>0||(s.cardio&&s.cardio.min));const rec=real.slice().reverse().slice(0,histN);
-  $('histmore').hidden=real.length<=histN;$('hist').innerHTML=rec.length?rec.map(s=>'<li><div>'+fmtD(s.date)+' · <b>'+esc((P[s.day]||{}).n||s.day)+'</b><small>'+doneSets(s)+'세트 완료'+(s.cardio&&s.cardio.min?' · 유산소 '+esc(s.cardio.min)+'분':'')+(s.pain?' · 허리 '+esc(s.pain)+'/10':'')+'</small></div><button class="del" data-id="'+esc(s.id)+'">삭제</button></li>').join(''):'<li style="color:var(--mute)">아직 기록이 없어요. 오늘 탭에서 첫 세트를 기록해 보세요.</li>';
+  $('histmore').hidden=real.length<=histN;$('hist').innerHTML=rec.length?rec.map(s=>'<li><div><span class="hd" style="background:'+dayCol(doneSets(s)>0?s.day:'CA')+'">'+(DSHORT[doneSets(s)>0?s.day:'CA']||'')+'</span>'+fmtD(s.date)+' · <b>'+esc((P[s.day]||{}).n||s.day)+'</b><small>'+doneSets(s)+'세트 완료'+(s.cardio&&s.cardio.min?' · 유산소 '+esc(s.cardio.min)+'분':'')+(s.pain?' · 허리 '+esc(s.pain)+'/10':'')+'</small></div><button class="del" data-id="'+esc(s.id)+'">삭제</button></li>').join(''):'<li style="color:var(--mute)">아직 기록이 없어요. 오늘 탭에서 첫 세트를 기록해 보세요.</li>';
 }
 $('ph').addEventListener('change',ev=>{if(ev.target.id==='dbmax'){const v=num(ev.target.value);if(v&&v>0){SET=Object.assign({},SET,{kind:'settings',dbmax:v});Promise.resolve(store.saveSet(SET)).catch(()=>{});setStatus('덤벨 최대 '+v+'kg로 저장')}}});
 $('ph').addEventListener('click',ev=>{const gb=ev.target.closest('.gb');if(gb){SET=Object.assign({},SET,{kind:'settings',goal:+gb.dataset.g});Promise.resolve(store.saveSet(SET)).catch(()=>{});renderWeek();return}const b=ev.target.closest('.phb');if(!b||b.disabled)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 변경';setTimeout(()=>{b.classList.remove('arm');b.textContent=b.dataset.n+'단계로 바꾸기'},3000);return}setPhase(+b.dataset.n)});
@@ -1013,7 +1048,7 @@ function renderCal(){calM=calM||ym(today());$('cmon').textContent=mLabel(calM);
   let h='월화수목금토일'.split('').map(c=>'<div class="wd">'+c+'</div>').join('');for(let i=0;i<lead;i++)h+='<div class="d x"></div>';
   const cells=[];for(let i=0;i<lead;i++)cells.push('<div class="d x"></div>');h='';
   let cntM=0;for(let d=1;d<=days;d++){const k=calM+'-'+pad(d);const ss=list().filter(s=>s.date===k&&(doneSets(s)>0||(s.cardio&&s.cardio.min)));if(ss.some(s=>ORDER.includes(s.day)&&doneSets(s)>0))cntM++;
-    const tags=ss.map(s=>{const dd=doneSets(s)>0?s.day:'CA';return '<b class="ct" style="color:'+dayCol(dd)+'">'+(DSHORT[dd]||'')+'</b>'}).join('');cells.push('<div class="d'+(k===today()?' td':'')+(pd(k).getDay()===CLOSED&&!ss.length?' off':'')+'">'+d+'<div class="dots">'+tags+'</div></div>')}
+    const tags=ss.map(s=>{const dd=doneSets(s)>0?s.day:'CA';return '<b class="ct" style="color:'+dayCol(dd)+'">'+(DSHORT[dd]||'')+'</b>'}).join('');const dc=dayCls(ss);cells.push('<div class="d'+(dc?' '+({u:'du',l:'dlw',c:'dc'})[dc]:'')+(k===today()?' td':'')+(pd(k).getDay()===CLOSED&&!ss.length?' off':'')+'">'+d+'<div class="dots">'+tags+'</div></div>')}
   const cur=calM===ym(today());let show=cells;if(!calOpen&&cur){const r=Math.floor((lead+(+today().slice(8))-1)/7);show=cells.slice(r*7,r*7+7)}
   $('cal').innerHTML='월화수목금토일'.split('').map(c=>'<div class="wd">'+c+'</div>').join('')+show.join('');
   $('cprev').hidden=$('cnext').hidden=!calOpen;$('cmon').textContent=calOpen?mLabel(calM):'이번 주';$('caltog').textContent=calOpen?'접기 ▴':'달력 ▾';const st=weekStreak();$('streak').innerHTML=(st?'<b>'+st+'주</b> 연속 주 '+GOAL()+'회 달성 · ':'')+'이번 달 웨이트 <b>'+cntM+'</b>회'}
@@ -1121,11 +1156,26 @@ function renderGrow(){renderRep();
   const keys=Object.keys(ks).sort((a,b)=>ks[b]<ks[a]?-1:ks[b]>ks[a]?1:0);
   if(!keys.length){$('glist').innerHTML='<li class="gempty">운동을 기록하면 종목별 성장이 여기 쌓여요.</li>';$('gdet').hidden=true;return}
   let nUp=0,nCmp=0;const row=k=>{const h=gHist(k);if(!h.length)return'';const l=h[h.length-1],c=gChange(k,h);if(h.length>1)nCmp++;if(c.c==='up')nUp++;
-    return '<li><div class="gn"><b>'+esc(EX[k].n.split(' (')[0])+'</b><span>'+esc(gW(k,l))+'×'+l.r+'회 · '+h.length+'번 기록'+(h.length>1?' · 처음 '+esc(gW(k,h[0]))+'×'+h[0].r:'')+'</span></div><em class="gc '+c.c+'">'+esc(c.t)+'</em><button class="gbtn" data-k="'+k+'" aria-label="그래프">📈</button></li>'};
+    return '<li><div class="gn"><b>'+esc(EX[k].n.split(' (')[0])+'</b><span>'+esc(gW(k,l))+'×'+l.r+'회 · '+h.length+'번'+(h.length>1?' · 처음 '+esc(gW(k,h[0]))+'×'+h[0].r:'')+'</span></div><div class="gr"><em class="gc '+c.c+'">'+esc(c.t)+'</em>'+(h.length>1?spark(h.map(p=>p.v),c.c):'')+'</div><button class="gbtn" data-k="'+k+'" aria-label="'+esc(EX[k].n.split(' (')[0])+' 기록 보기">기록</button></li>'};
   const cmp=keys.filter(k=>gHist(k).length>1),one=keys.filter(k=>gHist(k).length===1);
   $('glist').innerHTML=cmp.map(row).join('')+(one.length?(cmp.length?'<li class="gfold"><details><summary>처음 기록한 종목 '+one.length+'개 — 다음에 또 하면 비교돼요</summary><ul class="glist">'+one.map(row).join('')+'</ul></details></li>':one.map(row).join('')):'');
-  $('gsum').innerHTML=nCmp?'<b style="color:var(--ca)">'+nUp+'개 종목 성장 중</b> · 두 번 이상 한 종목 '+nCmp+'개 중':'아직 종목마다 기록이 1번씩이에요 — 같은 루틴이 한 바퀴 더 돌면 변화가 보여요';
+  {let nf=0,nd=0;for(const k of cmp){const c=gChange(k,gHist(k)).c;if(c==='flat')nf++;else if(c==='down')nd++}
+   $('gsum').innerHTML=nCmp?'<h2>종목별 성장</h2><div class="gbig"><b>'+nUp+'</b><span>개 종목이 늘었어요</span></div>':'<h2>종목별 성장</h2><p style="margin:6px 0 0;font-size:15px">아직 종목마다 기록이 1번씩이에요 — 같은 루틴을 한 번 더 하면 변화가 보여요</p>';
+   const seg=[[nUp,'var(--ca)','늘었어요'],[nf,'var(--mute)','그대로·조정'],[nd,'var(--bad)','줄었어요'],[one.length,'var(--up)','처음 기록']];const tot=seg.reduce((a,x)=>a+x[0],0)||1;
+   $('gstack').innerHTML=seg.map(x=>x[0]?'<i style="width:'+(x[0]/tot*100)+'%;background:'+x[1]+'"></i>':'').join('');$('gleg').innerHTML=seg.filter(x=>x[0]).map(x=>'<span><i class="lg" style="background:'+x[1]+'"></i><b>'+x[0]+'</b> '+x[2]+'</span>').join('')}
+  drawVol();
   if(gk&&ks[gk])gDetail(gk);else $('gdet').hidden=true}
+function spark(vs,c){const W=72,H=30,lo=Math.min(...vs),hi=Math.max(...vs),rg=hi-lo||1;const x=i=>3+i*(W-6)/(vs.length-1),y=v=>H-4-(v-lo)/rg*(H-8);const col=c==='up'?'var(--ca)':c==='down'?'var(--bad)':'var(--mute)';
+  return '<svg class="spk" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+vs.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+x(vs.length-1).toFixed(1)+'" cy="'+y(vs[vs.length-1]).toFixed(1)+'" r="3" fill="'+col+'"/></svg>'}
+/* completed sets per week, last 8 weeks, upper/lower stacked */
+function drawVol(){const svg=$('wvol');const W=svg.clientWidth||340,H=150,pb=22,pt=16;const wk=[];const m0=pd(monday(today()));
+  for(let i=7;i>=0;i--){const d=new Date(m0);d.setDate(d.getDate()-7*i);const m=ds(d);let u=0,l=0;for(const z of list())if(monday(z.date)===m){const n=doneSets(z);if(z.day[0]==='U')u+=n;else if(z.day[0]==='L')l+=n}wk.push({m,u,l})}
+  const mx=Math.max(20,...wk.map(w=>w.u+w.l));const bw=(W-8)/8;let g='';
+  wk.forEach((w,i)=>{const x=4+i*bw+bw*0.18,ww=bw*0.64,hu=(H-pb-pt)*w.u/mx,hl=(H-pb-pt)*w.l/mx;const y0=H-pb;
+    if(w.l)g+='<rect x="'+x+'" y="'+(y0-hl)+'" width="'+ww+'" height="'+hl+'" rx="4" fill="var(--lo)"/>';if(w.u)g+='<rect x="'+x+'" y="'+(y0-hl-hu)+'" width="'+ww+'" height="'+hu+'" rx="4" fill="var(--up)"/>';
+    if(w.u+w.l)g+='<text x="'+(x+ww/2)+'" y="'+(y0-hl-hu-4)+'" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">'+(w.u+w.l)+'</text>';
+    g+='<text x="'+(x+ww/2)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="currentColor" opacity="'+(i===7?1:.55)+'">'+(i===7?'이번 주':(+w.m.slice(5,7))+'/'+(+w.m.slice(8)))+'</text>'});
+  g+='<line x1="4" x2="'+(W-4)+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="currentColor" stroke-opacity=".15"/>';svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g}
 function gDetail(k){gk=k;const h=gHist(k);if(!h.length){$('gdet').hidden=true;return}$('gdet').hidden=false;$('gname').textContent=EX[k].n.split(' (')[0];
   const l=h[h.length-1],f=h[0],c=gChange(k,h);$('e1').textContent=gW(k,l)+' × '+l.r+'회';
   $('e1d').style.color=c.c==='up'?'var(--ca)':'var(--mute)';$('e1d').textContent=h.length>1?'처음 '+gW(k,f)+'×'+f.r+'회 → '+c.t:'두 번째 기록부터 변화가 보여요';
@@ -1145,7 +1195,7 @@ function draw(){const svg=$('chart');const W=svg.clientWidth||320,H=220,pl=40,pr
   g+=pts.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="4" fill="var(--up)"/>'+(p.r!=null?'<text x="'+x(i)+'" y="'+(y(p.v)-9)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">'+p.r+'회</text>':'')).join('');
   const lb=[0,pts.length-1].filter((v,i,a)=>a.indexOf(v)===i);g+=lb.map(i=>'<text x="'+x(i)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+(i===0&&pts.length>1?'start':'end')+'" fill="currentColor" opacity=".6">'+fmtD(pts[i].d)+'</text>').join('');
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g}
-const ro=new ResizeObserver(()=>{if(!$('v-grow').hidden&&!$('gdet').hidden)draw()});ro.observe($('chart'));
+const ro=new ResizeObserver(()=>{if($('v-grow').hidden)return;drawVol();if(!$('gdet').hidden)draw()});ro.observe($('wvol'));ro.observe($('chart'));
 $('exsel').addEventListener('change',renderGrow);
 
 /* ---------- tabs ---------- */
