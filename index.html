@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="4.2 (2026-12-27)">
+<meta name="app-version" content="4.3 (2026-12-27)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -41,8 +41,8 @@ button,input,select,label,a{touch-action:manipulation}
 <div id="bar">
 <nav role="tablist">
 <button role="tab" id="t-today" aria-selected="true" data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h2v4H3zM19 10h2v4h-2zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z"/></svg>오늘</button>
-<button role="tab" id="t-week" aria-selected="false" data-v="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h2v2h10V4h2v2h1a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h1zm-0 6v9h14v-9zm2 2h3v3H7z"/></svg>이번 주</button>
-<button role="tab" id="t-grow" aria-selected="false" data-v="grow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM4 15l5-5 4 4 6-7 1.5 1.3-7.4 8.7-4.1-4.1-3.6 3.6z"/></svg>성장</button>
+<button role="tab" id="t-week" aria-selected="false" data-v="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM4 15l5-5 4 4 6-7 1.5 1.3-7.4 8.7-4.1-4.1-3.6 3.6z"/></svg>기록</button>
+
 </nav>
 <div id="timer" aria-live="polite"><button id="tp" aria-label="휴식 30초 추가"><b id="tt">0:00</b><small id="tl">눌러서 +30초</small></button><button id="tx" aria-label="타이머 닫기">✕</button></div>
 </div>
@@ -54,7 +54,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;pa
 .logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--ac);color:#fff;font:800 20px/1 var(--num);transition:background .3s}
 .chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 nav{position:relative;display:flex;justify-content:center;gap:4px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.12);border-top:1px solid var(--line);padding:calc(4px + env(safe-area-inset-top)) 10px 4px}
-nav button{flex:1;max-width:160px;min-height:46px;border:0;border-radius:12px;background:none;font-weight:700;font-size:14px;color:var(--mute);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px}
+nav button{flex:1;max-width:240px;min-height:46px;border:0;border-radius:12px;background:none;font-weight:700;font-size:14px;color:var(--mute);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px}
 nav svg{width:20px;height:20px;fill:currentColor}
 nav button[aria-selected=true]{background:color-mix(in srgb,var(--ac) 12%,transparent)}
 nav button[aria-selected=true]{color:var(--ac)}
@@ -245,7 +245,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .wks small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
 .mb{height:8px;border-radius:6px;background:var(--field);overflow:hidden;margin-top:6px}.mb i{display:block;height:100%;border-radius:6px;background:var(--ca)}
 .seg{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin-top:6px}.seg i{height:8px;border-radius:2px;background:var(--field)}.seg i.on{background:var(--up)}.seg i.dl{background:color-mix(in srgb,var(--warn) 35%,var(--field))}.seg i.dl.on{background:var(--warn)}
-.wkmsg{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;padding:10px 12px;border-radius:12px;background:var(--card2)}
+.wkcal{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}.wkcal>*{grid-column:1/-1}.wkcal:not(.open) .calh{grid-column:2;grid-row:3}.wkcal:not(.open) .calk{grid-column:1;grid-row:3;margin:0}.wkcal:not(.open) #streak{grid-row:1}.wkcal .cal{margin:4px 0 10px}.wkcal .calk{display:block;white-space:nowrap}.wkcal .calh{min-height:0}.wkcal #cmon:empty{display:none}.wkmsg{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;padding:10px 12px;border-radius:12px;background:var(--card2)}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}.lg.u{background:var(--up)}.lg.l{background:var(--lo)}.lg.c{background:var(--ca)}.calk .lg:first-child{margin-left:0}
 .cal .d.du{background:color-mix(in srgb,var(--up) 22%,var(--card2))}.cal .d.dlw{background:color-mix(in srgb,var(--lo) 22%,var(--card2))}.cal .d.dc{background:color-mix(in srgb,var(--ca) 18%,var(--card2))}
 .heat{display:grid;grid-template-columns:22px repeat(12,minmax(0,1fr));gap:3px;margin-top:10px;font-size:10px;color:var(--mute)}.heat i{aspect-ratio:1;border-radius:4px;background:var(--field)}.heat i.u{background:var(--up)}.heat i.l{background:var(--lo)}.heat i.c{background:var(--ca)}.heat i.f{background:none}.heat i.off{opacity:.4}.heat i.td{outline:2px solid var(--ink);outline-offset:-1px}.heat span{display:flex;align-items:center}
@@ -258,21 +258,24 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .gc.up{color:var(--ca);background:color-mix(in srgb,var(--ca) 14%,transparent)}.gc.flat{color:var(--mute);background:var(--card2)}.gc.down{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}.gc.new{color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}
 .glist .gbtn{flex:none;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:700}
 .hist .hd{display:inline-block;min-width:34px;text-align:center;font-size:12px;font-weight:800;color:#fff;border-radius:7px;padding:2px 6px;margin-right:6px;vertical-align:1px}
+.jump{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;color:var(--mute)}
+.gsub{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.gsub h3{margin:0;font-size:16px}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .rgrid div{background:var(--card2);border-radius:14px;padding:12px}.rgrid b{display:block;font:800 26px/1.1 var(--num)}.rgrid span{font-size:12px;color:var(--mute)}.rgrid em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px}
 .rl{margin:12px 0 0;font-size:14px}.rl h4{margin:0 0 6px;font-size:14px}.rl li{margin:2px 0}.rl ul{margin:0;padding-left:18px}
 .del.arm{border-color:var(--bad);color:var(--bad)}
 </style>
 <main class="wrap" id="v-week" hidden>
-<section class="card wkh"><div class="wkring"><svg id="wring" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="wkc"><b id="k-ses">0/4</b><span>이번 주</span></div></div>
+
+<p id="bwline" style="margin:0 2px 4px;font-size:15px"></p><div class="jump" id="jump"><button data-j="s-week">이번 주</button><button data-j="s-grow">성장</button><button data-j="s-mus">부위별</button><button data-j="s-heat">기록판</button><button data-j="s-rep">리포트</button><button data-j="setd">설정</button></div><section class="card wkh" id="s-week"><div class="wkring"><svg id="wring" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="wkc"><b id="k-ses">0/4</b><span>이번 주</span></div></div>
 <div class="wkside"><div class="wks"><div class="wkt"><span>유산소</span><b id="k-car">0분</b></div><div class="mb"><i id="carbar"></i></div><small>목표 150분</small></div>
 <div class="wks"><div class="wkt"><span>디로드까지</span><b id="k-wk">0회</b></div><div class="seg" id="dlseg"></div><small id="k-wk2"></small></div></div>
-<p class="wkmsg" id="wkmsg"></p></section>
-<p id="bwline" style="margin:0 2px 4px;font-size:15px"></p>
-<section class="card"><div class="calh"><button class="cn" id="cprev" aria-label="이전 달">‹</button><h2 id="cmon" style="margin:0"></h2><button class="cn" id="cnext" aria-label="다음 달">›</button><button class="del caltog" id="caltog">달력 ▾</button></div><p id="streak" class="streak"></p><div class="cal" id="cal"></div><p class="calk"><i class="lg u"></i>상체 <i class="lg l"></i>하체 <i class="lg c"></i>유산소 · 흐린 날 = 월요일 휴관</p></section>
-<section class="card"><h2>최근 12주 <small class="h2s">한 칸 = 하루</small></h2><div class="heat" id="heat"></div><p class="calk" id="heatk"></p></section>
-<section class="card"><h2>이번 주 부위별 세트 <small class="h2s">원이 차면 목표 달성</small></h2><div id="bars" class="rings"></div></section>
-<section class="card"><h2>최근 기록</h2><ul class="hist" id="hist"></ul><button class="del phb" id="histmore" style="width:100%;margin-top:8px" hidden>더 보기</button></section>
+<p class="wkmsg" id="wkmsg"></p><div class="wkcal"><div class="calh"><button class="cn" id="cprev" aria-label="이전 달">‹</button><h2 id="cmon" style="margin:0"></h2><button class="cn" id="cnext" aria-label="다음 달">›</button><button class="del caltog" id="caltog">달력 ▾</button></div><p id="streak" class="streak"></p><div class="cal" id="cal"></div><p class="calk"><i class="lg u"></i>상체 <i class="lg l"></i>하체 <i class="lg c"></i>유산소</p></div></section><section class="card ghero" id="s-grow"><div id="gsum"></div><div class="gstack" id="gstack"></div><div class="gleg" id="gleg"></div><div class="gsub"><h3>종목별 흐름 <small class="h2s">선 = 힘 추정치</small></h3><p class="xnote" style="margin-top:2px">같은 무게에서 횟수가 늘어도 성장이에요 · 「기록」을 누르면 자세히 봐요</p><ul class="glist" id="glist"></ul></div></section><section class="card" id="gdet" hidden><div class="calh"><h2 id="gname" style="margin:0;text-align:left;flex:1"></h2><button class="del caltog" id="gclose">닫기</button></div><div style="color:var(--mute);font-size:14px;margin-top:8px">최근 최고 세트</div><div class="big" id="e1">–</div><div class="delta" id="e1d"></div><svg id="chart" role="img" aria-label="최고 세트 무게 추이"></svg><p class="xnote" id="e1rm"></p><h3 style="margin:14px 0 6px;font-size:15px">세션별 기록</h3><div class="log" id="exlog"></div></section><section class="card" id="s-mus"><h2>이번 주 부위별 세트 <small class="h2s">원이 차면 목표 달성</small></h2><div id="bars" class="rings"></div></section><section class="card" id="s-heat"><h2>최근 12주 <small class="h2s">한 칸 = 하루</small></h2><div class="heat" id="heat"></div><p class="calk" id="heatk"></p></section><section class="card"><h2>주별 운동량 <small class="h2s">완료 세트 · 최근 8주</small></h2><svg id="wvol" role="img" aria-label="주별 완료 세트"></svg><p class="calk"><i class="lg u"></i>상체 <i class="lg l"></i>하체</p></section><section class="card rep" id="s-rep"><div class="calh"><button class="cn" id="rprev" aria-label="이전 달">‹</button><h2 id="rmon" style="margin:0"></h2><button class="cn" id="rnext" aria-label="다음 달">›</button></div><div id="rep"></div></section><section class="card"><h2>최근 기록</h2><ul class="hist" id="hist"></ul><button class="del phb" id="histmore" style="width:100%;margin-top:8px" hidden>더 보기</button></section><select id="exsel" aria-label="종목 선택" hidden></select>
+
+
+
+
 <details class="card setd" id="setd"><summary><span>설정 · 백업</span><small id="setsum"></small></summary><div class="sg"><h3>구글 드라이브</h3><p id="drvtxt" style="margin:4px 0 10px;font-size:14px;color:var(--mute)"></p><div class="two"><button class="del phb" id="bkdrive">지금 드라이브에 저장</button><button class="del phb" id="bkload">드라이브에서 불러오기</button></div><span id="lastdr" style="display:block;margin-top:8px;font-size:13px;color:var(--mute)"></span></div>
 <div class="sg"><h3>프로그램</h3><div id="ph"></div></div><div class="sg"><h3>파일로 보관</h3>
 <p class="sgp"><span id="lastbk"></span></p>
@@ -292,14 +295,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .log div:first-child{border-top:0}
 .log span:last-child{color:var(--mute);text-align:right}
 </style>
-<main class="wrap" id="v-grow" hidden>
-<section class="card ghero"><div id="gsum"></div><div class="gstack" id="gstack"></div><div class="gleg" id="gleg"></div></section>
-<section class="card"><h2>주별 운동량 <small class="h2s">완료 세트 · 최근 8주</small></h2><svg id="wvol" role="img" aria-label="주별 완료 세트"></svg><p class="calk"><i class="lg u"></i>상체 <i class="lg l"></i>하체</p></section>
-<section class="card"><h2>종목별 성장 <small class="h2s">선 = 힘 추정치 흐름</small></h2><p class="xnote" style="margin-top:2px">같은 무게에서 횟수가 늘어도 성장이에요 · 「기록」을 누르면 자세히 봐요</p><ul class="glist" id="glist"></ul></section>
-<section class="card" id="gdet" hidden><div class="calh"><h2 id="gname" style="margin:0;text-align:left;flex:1"></h2><button class="del caltog" id="gclose">닫기</button></div><div style="color:var(--mute);font-size:14px;margin-top:8px">최근 최고 세트</div><div class="big" id="e1">–</div><div class="delta" id="e1d"></div><svg id="chart" role="img" aria-label="최고 세트 무게 추이"></svg><p class="xnote" id="e1rm"></p><h3 style="margin:14px 0 6px;font-size:15px">세션별 기록</h3><div class="log" id="exlog"></div></section>
-<section class="card rep"><div class="calh"><button class="cn" id="rprev" aria-label="이전 달">‹</button><h2 id="rmon" style="margin:0"></h2><button class="cn" id="rnext" aria-label="다음 달">›</button></div><div id="rep"></div></section>
-<select id="exsel" aria-label="종목 선택" hidden></select>
-</main>
+
 
 <style>
 #timer{position:absolute;left:0;right:0;bottom:0;top:0;z-index:21;background:var(--ink);color:var(--bg);padding:calc(4px + env(safe-area-inset-top)) 10px 4px;display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px;align-items:center;visibility:hidden;border-bottom:1px solid var(--line)}
@@ -1051,7 +1047,7 @@ function renderCal(){calM=calM||ym(today());$('cmon').textContent=mLabel(calM);
     const tags=ss.map(s=>{const dd=doneSets(s)>0?s.day:'CA';return '<b class="ct" style="color:'+dayCol(dd)+'">'+(DSHORT[dd]||'')+'</b>'}).join('');const dc=dayCls(ss);cells.push('<div class="d'+(dc?' '+({u:'du',l:'dlw',c:'dc'})[dc]:'')+(k===today()?' td':'')+(pd(k).getDay()===CLOSED&&!ss.length?' off':'')+'">'+d+'<div class="dots">'+tags+'</div></div>')}
   const cur=calM===ym(today());let show=cells;if(!calOpen&&cur){const r=Math.floor((lead+(+today().slice(8))-1)/7);show=cells.slice(r*7,r*7+7)}
   $('cal').innerHTML='월화수목금토일'.split('').map(c=>'<div class="wd">'+c+'</div>').join('')+show.join('');
-  $('cprev').hidden=$('cnext').hidden=!calOpen;$('cmon').textContent=calOpen?mLabel(calM):'이번 주';$('caltog').textContent=calOpen?'접기 ▴':'달력 ▾';const st=weekStreak();$('streak').innerHTML=(st?'<b>'+st+'주</b> 연속 주 '+GOAL()+'회 달성 · ':'')+'이번 달 웨이트 <b>'+cntM+'</b>회'}
+  $('cprev').hidden=$('cnext').hidden=!calOpen;$('cmon').textContent=calOpen?mLabel(calM):'';$('streak').hidden=!calOpen&&!weekStreak();document.querySelector('.wkcal').classList.toggle('open',calOpen);$('caltog').textContent=calOpen?'접기 ▴':'달력 ▾';const st=weekStreak();$('streak').innerHTML=(st?'<b>'+st+'주</b> 연속 주 '+GOAL()+'회 달성 · ':'')+'이번 달 웨이트 <b>'+cntM+'</b>회'}
 let calOpen=false;$('caltog').addEventListener('click',()=>{calOpen=!calOpen;if(!calOpen)calM=ym(today());renderCal()});
 $('cprev').addEventListener('click',()=>{calM=addM(calM,-1);renderCal()});$('cnext').addEventListener('click',()=>{calM=addM(calM,1);renderCal()});
 function monthStats(m,upTo){const ss=list().filter(s=>ym(s.date)===m&&(!upTo||+s.date.slice(8)<=upTo));let vol=0,sets=0,car=0,pains=[];const ses=ss.filter(s=>ORDER.includes(s.day)&&doneSets(s)>0).length;
@@ -1183,6 +1179,7 @@ function gDetail(k){gk=k;const h=gHist(k);if(!h.length){$('gdet').hidden=true;re
   pts=h.map(p=>({d:p.d,v:p.w,r:p.r}));
   $('exlog').innerHTML=h.slice().reverse().map(p=>'<div><span>'+fmtD(p.d)+(p.dl?' · 디로드':'')+'</span><span>'+p.sets.map(x=>esc(LEVEL[k]?x.w+'단계':x.w||0)+'×'+esc(x.r)).join(', ')+'</span></div>').join('');
   draw()}
+$('jump').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const t=$(b.dataset.j);if(b.dataset.j==='setd')t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})});
 $('glist').addEventListener('click',ev=>{const b=ev.target.closest('.gbtn');if(!b)return;gDetail(b.dataset.k);$('gdet').scrollIntoView({behavior:'smooth',block:'start'})});
 $('gclose').addEventListener('click',()=>{gk=null;$('gdet').hidden=true});
 function draw(){const svg=$('chart');const W=svg.clientWidth||320,H=220,pl=40,pr=10,pt=14,pb=26;
@@ -1195,13 +1192,13 @@ function draw(){const svg=$('chart');const W=svg.clientWidth||320,H=220,pl=40,pr
   g+=pts.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="4" fill="var(--up)"/>'+(p.r!=null?'<text x="'+x(i)+'" y="'+(y(p.v)-9)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">'+p.r+'회</text>':'')).join('');
   const lb=[0,pts.length-1].filter((v,i,a)=>a.indexOf(v)===i);g+=lb.map(i=>'<text x="'+x(i)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+(i===0&&pts.length>1?'start':'end')+'" fill="currentColor" opacity=".6">'+fmtD(pts[i].d)+'</text>').join('');
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g}
-const ro=new ResizeObserver(()=>{if($('v-grow').hidden)return;drawVol();if(!$('gdet').hidden)draw()});ro.observe($('wvol'));ro.observe($('chart'));
+const ro=new ResizeObserver(()=>{if($('v-week').hidden)return;drawVol();if(!$('gdet').hidden)draw()});ro.observe($('wvol'));ro.observe($('chart'));
 $('exsel').addEventListener('change',renderGrow);
 
 /* ---------- tabs ---------- */
 let view='today';
-function show(v){view=v;if(v!=='today')hideFeel();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const x of ['today','week','grow'])$('v-'+x).hidden=x!==v;
-  if(!loaded)return;if(v==='today')renderToday();if(v==='week')renderWeek();if(v==='grow')renderGrow()}
+function show(v){view=v;if(v!=='today')hideFeel();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);if(v==='grow')v=view='week';for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);for(const x of ['today','week'])$('v-'+x).hidden=x!==v;
+  if(!loaded)return;if(v==='today')renderToday();if(v==='week'){renderWeek();renderGrow()}}
 document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)});
 
 /* ---------- init ---------- */

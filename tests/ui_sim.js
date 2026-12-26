@@ -130,6 +130,6 @@ for(let n=0;n<opts.n;n++){
 }
 /* week + growth tabs */
 $('t-week').click();await tick();$('caltog')&&$('caltog').click();await tick();
-$('t-grow').click();await tick();const gb=[...document.querySelectorAll('#glist .gbtn')];for(const b of gb){b.click();await tick();if($('gdet').hidden)bad({},'성장 탭','📈 눌렀는데 상세가 안 열림 '+b.dataset.k)}
+$('t-week').click();await tick();const gb=[...document.querySelectorAll('#glist .gbtn')];for(const b of gb){b.click();await tick();if($('gdet').hidden)bad({},'성장 탭','📈 눌렀는데 상세가 안 열림 '+b.dataset.k)}
 $('t-today').click();await tick();
 return {issues,stats,counts:seen,last:log.slice(-6)}};
