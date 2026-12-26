@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="4.3 (2026-12-27)">
+<meta name="app-version" content="4.4 (2026-12-27)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -1143,10 +1143,11 @@ let gk=null;
 function gW(k,x){return LEVEL[k]?(x.w==null?'단계 미입력':LV(x.w)):x.w==null?'':x.w<0?'보조 '+kg(-x.w):x.w===0?'맨몸':kg(x.w)}
 function gBest(k,sets,s){return sets.reduce((m,x)=>{const v=LEVEL[k]?x.w*100+x.r:e1(ld(k,x.w,s),x.r);return !m||v>m.v?{w:x.w,r:x.r,v}:m},null)}
 function gHist(k){const out=[];for(const s of list()){if(s.lite)continue;const sets=(s.ex[k]||[]).filter(x=>x&&x.d&&x.r);if(!sets.length)continue;out.push(Object.assign(gBest(k,sets,s),{d:s.date,sets,dl:!!s.dl}))}return out}
+/* judged on the same number the line draws (estimated strength), so the badge and the line never disagree */
 function gChange(k,h){if(h.length<2)return{t:'처음',c:'new'};const f=h[0],l=h[h.length-1];
-  if(l.w>f.w)return{t:'+'+(LEVEL[k]?(l.w-f.w)+'단계':kg(Math.round((l.w-f.w)*10)/10)),c:'up'};
-  if(l.w===f.w){const d=l.r-f.r;return d>0?{t:'+'+d+'회',c:'up'}:d===0?{t:'그대로',c:'flat'}:{t:d+'회',c:'down'}}
-  if(l.v>=f.v)return{t:'힘 ▲',c:'up'};const ic=ichk(k,f.sets);return(l.v>=f.v*0.95||(ic&&ic.c==='hi'))?{t:'무게 조정',c:'flat'}:{t:'▼',c:'down'}}
+  if(l.w===f.w&&l.r===f.r)return{t:'그대로',c:'flat'};
+  if(l.v>f.v){if(l.w>f.w)return{t:'+'+(LEVEL[k]?(l.w-f.w)+'단계':kg(Math.round((l.w-f.w)*10)/10)),c:'up'};if(l.w===f.w)return{t:'+'+(l.r-f.r)+'회',c:'up'};return{t:'힘 ▲',c:'up'}}
+  if(l.w===f.w)return{t:(l.r-f.r)+'회',c:'down'};const ic=ichk(k,f.sets);return(l.v>=f.v*0.95||(ic&&ic.c==='hi'))?{t:'무게 조정',c:'flat'}:{t:'▼',c:'down'}}
 function renderGrow(){renderRep();
   const ks={};for(const s of list())for(const k in s.ex)if(EX[k]&&(s.ex[k]||[]).some(x=>x&&x.d&&x.r))ks[k]=s.date;
   const keys=Object.keys(ks).sort((a,b)=>ks[b]<ks[a]?-1:ks[b]>ks[a]?1:0);
