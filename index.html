@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="3.8 (2026-12-26)">
+<meta name="app-version" content="3.9 (2026-12-26)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -84,7 +84,7 @@ nav button[aria-selected=true]{color:var(--ac)}
 .wkst{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px;position:relative;z-index:1}
 .wkst span{text-align:center;font-size:12px;opacity:.85}
 .wkst i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:4px}
-.wkst .on i{background:#fff}.wkst .td{font-weight:900;opacity:1}
+.wkst .wl{display:block;font-size:12px;font-weight:800;margin-top:4px;white-space:nowrap;letter-spacing:-.02em}.wkst .on i{background:#fff}.wkst .td{font-weight:900;opacity:1}
 .days{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .days button{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
@@ -234,9 +234,9 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 .streak{margin:10px 0 8px;font-size:15px}.streak b{font:800 24px/1 var(--num);color:var(--ac)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal .wd{font-size:12px;color:var(--mute);padding:2px 0}
-.cal .d{min-height:36px;border-radius:9px;background:var(--card2);font:700 14px/1 var(--num);padding-top:6px;position:relative}
+.cal .d{min-height:44px;border-radius:9px;background:var(--card2);font:700 14px/1 var(--num);padding-top:6px;position:relative}
 .cal .d.x{background:none}.cal .d.td{outline:2px solid var(--ac);outline-offset:-2px}
-.cal .d .dots{display:flex;gap:3px;justify-content:center;margin-top:4px}.cal .d .dots i{width:7px;height:7px;border-radius:50%}
+.cal .d .dots{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px}.cal .d .ct{font:800 12px/1.1 var(--sans,inherit);letter-spacing:-.03em;white-space:nowrap}.cal .d.off{opacity:.45}
 .calk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin:10px 0 0}.calk i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .rgrid div{background:var(--card2);border-radius:14px;padding:12px}.rgrid b{display:block;font:800 26px/1.1 var(--num)}.rgrid span{font-size:12px;color:var(--mute)}.rgrid em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px}
@@ -246,7 +246,7 @@ input[type=range]{width:100%;accent-color:var(--lo);min-height:36px}
 <main class="wrap" id="v-week" hidden>
 <div class="kpis"><div class="kpi"><b id="k-ses">0/4</b><span>웨이트 세션</span></div><div class="kpi"><b id="k-car">0분</b><span>유산소 / 150분</span></div><div class="kpi"><b id="k-wk">1주차</b><span id="k-wk2">디로드까지</span></div></div>
 <p id="bwline" style="margin:0 2px 4px;font-size:15px"></p>
-<section class="card"><div class="calh"><button class="cn" id="cprev" aria-label="이전 달">‹</button><h2 id="cmon" style="margin:0"></h2><button class="cn" id="cnext" aria-label="다음 달">›</button><button class="del caltog" id="caltog">달력 ▾</button></div><p id="streak" class="streak"></p><div class="cal" id="cal"></div><p class="calk"><i style="background:var(--up)"></i>상체 <i style="background:var(--lo)"></i>하체 <i style="background:var(--ca)"></i>유산소</p></section>
+<section class="card"><div class="calh"><button class="cn" id="cprev" aria-label="이전 달">‹</button><h2 id="cmon" style="margin:0"></h2><button class="cn" id="cnext" aria-label="다음 달">›</button><button class="del caltog" id="caltog">달력 ▾</button></div><p id="streak" class="streak"></p><div class="cal" id="cal"></div><p class="calk">상A·상B = 상체 A·B · 하A·하B = 하체 A·B · 흐린 날 = 월요일 휴관</p></section>
 <section class="card"><h2>이번 주 부위별 세트 <small class="h2s">완료 / 목표</small></h2><div id="bars" class="bars"></div></section>
 <section class="card"><h2>최근 기록</h2><ul class="hist" id="hist"></ul><button class="del phb" id="histmore" style="width:100%;margin-top:8px" hidden>더 보기</button></section>
 <details class="card setd" id="setd"><summary><span>설정 · 백업</span><small id="setsum"></small></summary><div class="sg"><h3>구글 드라이브</h3><p id="drvtxt" style="margin:4px 0 10px;font-size:14px;color:var(--mute)"></p><div class="two"><button class="del phb" id="bkdrive">지금 드라이브에 저장</button><button class="del phb" id="bkload">드라이브에서 불러오기</button></div><span id="lastdr" style="display:block;margin-top:8px;font-size:13px;color:var(--mute)"></span></div>
@@ -642,6 +642,8 @@ const list=()=>Object.values(S).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.
 const sid=(date,day)=>date+'_'+day;
 function getSes(create){const id=sid(cur.date,cur.day);if(!S[id]&&create){S[id]={id,ph:SET.phase,dl:isDeload(),date:cur.date,day:cur.day,ex:{},core:[],cardio:{min:null,type:'자전거'},pain:0,ts:Date.now()}}return S[id]}
 const CLOSED=1; // 월요일 휴관
+const DSHORT={UA:'상A',UB:'상B',LA:'하A',LB:'하B',CA:'유산소'};
+function dayLabel(k){const ss=list().filter(z=>z.date===k);const w=ss.filter(z=>ORDER.includes(z.day)&&doneSets(z)>0).map(z=>DSHORT[z.day]);if(w.length)return w.join('·');return ss.some(z=>z.cardio&&z.cardio.min)?'유산소':''}
 function nextDay(dt){dt=dt||cur.date||today();const td=list().find(s=>s.date===dt&&ORDER.includes(s.day)&&doneSets(s)>0);if(td)return td.day;if(pd(dt).getDay()===CLOSED)return'CA';
   const st=list().filter(s=>ORDER.includes(s.day)&&s.date<dt&&doneSets(s)>0);if(!st.length)return'UA';const l=st[st.length-1];
   /* alternate upper/lower, and within each, A/B — so an out-of-order day (UA→UB→LA) still leads to UA next, not UB twice */
@@ -756,7 +758,7 @@ function updProg(sec){const a=sec.querySelectorAll('.set').length,d=sec.querySel
 function renderHero(){
   const d=pd(cur.date);const dn='일월화수목금토'[d.getDay()];const tot=setsTotal(),dn2=setsDone();const pct=tot?dn2/tot:0;const C=2*Math.PI*40;
   const name=cur.day==='CA'?'유산소':((P[cur.day]||{}).n||'');const st=list().some(x=>doneSets(x)>0);
-  const m=monday(cur.date);const days=[];for(let i=0;i<7;i++){const x=pd(m);x.setDate(x.getDate()+i);const k=ds(x);const on=list().some(z=>z.date===k&&(doneSets(z)>0||(z.cardio&&z.cardio.min)));days.push('<span class="'+(on?'on ':'')+(k===cur.date?'td':'')+'">'+'월화수목금토일'[i]+'<i></i></span>')}
+  const m=monday(cur.date);const days=[];for(let i=0;i<7;i++){const x=pd(m);x.setDate(x.getDate()+i);const k=ds(x);const on=list().some(z=>z.date===k&&(doneSets(z)>0||(z.cardio&&z.cardio.min)));const lb=dayLabel(k);days.push('<span class="'+(on?'on ':'')+(k===cur.date?'td':'')+'">'+'월화수목금토일'[i]+'<i></i><b class="wl">'+(lb?esc(lb):(pd(k).getDay()===CLOSED?'휴관':'&nbsp;'))+'</b></span>')}
   const nx=ORDER.includes(cur.day)?P[ORDER[(ORDER.indexOf(cur.day)+1)%4]].n:null;
   $('hero').innerHTML='<div class="hrow"><div><div class="hdate">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+dn+'요일'+(cur.date===today()?' · 오늘':'')+'</div><div class="hname">'+esc(name)+'</div><div class="hsub">'+(st?SET.phase+'단계 · '+(phaseN(cur.date)+1)+'번째 운동':'첫 운동을 시작해 볼까요?')+(isDeload()?' · 디로드':'')+(nx?' · 다음 '+nx:'')+'</div></div>'+(tot?'<div class="ring"><svg viewBox="0 0 92 92"><circle class="bgc" cx="46" cy="46" r="40"/><circle class="fg" cx="46" cy="46" r="40" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-pct))+'"/></svg><b><span>'+dn2+'<small>/ '+tot+' 세트</small></span></b></div>':'')+'</div><div class="wkst">'+days.join('')+'</div>';
 }
@@ -992,7 +994,7 @@ function renderCal(){calM=calM||ym(today());$('cmon').textContent=mLabel(calM);
   let h='월화수목금토일'.split('').map(c=>'<div class="wd">'+c+'</div>').join('');for(let i=0;i<lead;i++)h+='<div class="d x"></div>';
   const cells=[];for(let i=0;i<lead;i++)cells.push('<div class="d x"></div>');h='';
   let cntM=0;for(let d=1;d<=days;d++){const k=calM+'-'+pad(d);const ss=list().filter(s=>s.date===k&&(doneSets(s)>0||(s.cardio&&s.cardio.min)));if(ss.some(s=>ORDER.includes(s.day)&&doneSets(s)>0))cntM++;
-    const dots=ss.map(s=>'<i style="background:'+dayCol(doneSets(s)>0?s.day:'CA')+'"></i>').join('');cells.push('<div class="d'+(k===today()?' td':'')+'">'+d+'<div class="dots">'+dots+'</div></div>')}
+    const tags=ss.map(s=>{const dd=doneSets(s)>0?s.day:'CA';return '<b class="ct" style="color:'+dayCol(dd)+'">'+(DSHORT[dd]||'')+'</b>'}).join('');cells.push('<div class="d'+(k===today()?' td':'')+(pd(k).getDay()===CLOSED&&!ss.length?' off':'')+'">'+d+'<div class="dots">'+tags+'</div></div>')}
   const cur=calM===ym(today());let show=cells;if(!calOpen&&cur){const r=Math.floor((lead+(+today().slice(8))-1)/7);show=cells.slice(r*7,r*7+7)}
   $('cal').innerHTML='월화수목금토일'.split('').map(c=>'<div class="wd">'+c+'</div>').join('')+show.join('');
   $('cprev').hidden=$('cnext').hidden=!calOpen;$('cmon').textContent=calOpen?mLabel(calM):'이번 주';$('caltog').textContent=calOpen?'접기 ▴':'달력 ▾';const st=weekStreak();$('streak').innerHTML=(st?'<b>'+st+'주</b> 연속 주 '+GOAL()+'회 달성 · ':'')+'이번 달 웨이트 <b>'+cntM+'</b>회'}
