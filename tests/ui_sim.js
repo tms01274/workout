@@ -12,7 +12,7 @@ const DN={UA:'상체 A',LA:'하체 A',UB:'상체 B',LB:'하체 B',CA:'유산소'
 const start={lph:270,scurl:75,lext1:115,hipth:150,calf1:120,bench:105,csrow:120,cbrow:125,smohp:38,latpd:90,lat1:14,skull:30,bbcurl:35,lpl:250,lcurl:45,split:30,lext2:110,abd:95,calf2:110,incdb:30,sminc:75,fly:45,tpush:60,cblat:14,face:50,hammer:22,dbpress:30,ohext:25};
 const tru={};const TR=k=>tru[k]??(tru[k]=start[k]||60);
 const step=k=>T.stepOf(k);
-const BW={hlr:1,ckr:1,rcrunch:1};const near=(a,b)=>Math.abs(a-b)<1e-6;
+const BW={hlr:1,ckr:1,rcrunch:1,gbridge:1,band:1,pushup:1};const near=(a,b)=>Math.abs(a-b)<1e-6;
 const valid=(k,w)=>{if(w==null||isNaN(w))return true;if(T.LEVEL[k])return Number.isInteger(w)&&w>=1&&w<=9;if(T.SIGNED[k])return true;
   if(T.PLATE[k]!=null)return w>=T.PLATE[k]&&near((w-T.PLATE[k])/5,Math.round((w-T.PLATE[k])/5));
   if(T.DBX[k]&&w>(T.SET.dbmax||20)&&!T.list().some(s=>(s.ex[k]||[]).some(x=>x&&x.d&&x.w>(T.SET.dbmax||20))))return false;if(w===0&&BW[k])return true;const st=step(k);return w>0&&near(w/st,Math.round(w/st))};

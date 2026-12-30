@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="app-version" content="4.4 (2026-12-27)">
+<meta name="app-version" content="4.5 (2026-12-30)">
 <meta name="claude:search" content="상체·하체 2분할 루틴용 운동 기록 앱. 세트마다 무게와 반복 수를 입력하면 지난 기록을 바탕으로 다음 목표 무게와 횟수를 제안하고, 휴식 타이머, 주간 세트·유산소 합계, 종목별 추정 1RM 성장 그래프를 보여준다. 분할별 색(상체 파랑·하체 주황·유산소 초록)의 큰 진행 링 카드, 하단 탭 바, 휴식 타이머를 갖춘 모바일 앱 같은 화면. 운동 일지, 점진적 과부하 트래커, 웨이트 로그.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -703,8 +703,11 @@ function levelSug(k){const e=EX[k];const h=prevFor(k,sid(cur.date,cur.day));cons
 /* a 'dumbbell' slot logged heavier than the rack's heaviest dumbbell was done on a cable or machine — don't cap it at the rack */
 function dbOn(k){return !!DBX[k]&&!list().some(s=>(s.ex[k]||[]).some(x=>x&&x.d&&x.w>DBMAX()))}
 function incOf(k){const e=EX[k];return Math.max(e?e.inc:2.5,stepOf(k))}
-function stepOf(k){if(DBX[k]&&!dbOn(k))return 2.5;const e=EX[k];return PLATE[k]!=null?5:(e&&e.inc>=2.5?2.5:(e?e.inc:2.5))}
-function suggest(k){const g=suggest1(k);const e=EX[k];if(e&&g.w>0&&PLATE[k]!=null){const st=5;const v=g.c==='down'?Math.floor(g.w/st+1e-9)*st:Math.round(g.w/st)*st;if(v!==g.w){const ow=g.w;g.w=v;if(g.t)g.t=g.t.split(kg(ow)).join(kg(v))}}return g}
+/* machines and cable stacks can't be set to decimals: 2.5kg steps become 5kg (1kg steps stay). Bodyweight moves keep their add-on weights */
+const NOSTACK={hlr:1,ckr:1,rcrunch:1,gbridge:1,band:1,pushup:1};
+function stepOf(k){const e=EX[k];if(PLATE[k]!=null)return 5;if(DBX[k]&&dbOn(k))return e.inc>=2.5?2.5:e.inc;if(!e)return 2.5;if(SIGNED[k]||LEVEL[k]||NOSTACK[k])return e.inc;return e.inc>=2.5?5:Math.max(1,Math.round(e.inc))}
+/* last step: every suggested weight is one the gym can actually set (plates 5kg, machines whole 5kg, dumbbells their step) */
+function suggest(k){const g=suggest1(k);const e=EX[k];if(g.top&&g.top.w>0&&!SIGNED[k]&&!LEVEL[k]){const st=stepOf(k);g.top=Object.assign({},g.top,{w:Math.round(g.top.w/st)*st})}if(e&&g.w>0&&!SIGNED[k]&&!LEVEL[k]){const st=stepOf(k);const v=g.c==='down'?Math.floor(g.w/st+1e-9)*st:Math.round(g.w/st)*st;if(v!==g.w){const ow=g.w;g.w=v;if(g.t)g.t=g.t.split(kg(ow)).join(kg(v))}}return g}
 function suggest1(k){const g=suggest0(k);const e=EX[k];if(!e||isDeload()||lastGap()>=14||g.w==null||g.w<=0||SIGNED[k])return g;
   const h=prevFor(k,sid(cur.date,cur.day));const L=h[h.length-1];if(!L)return g;const ic=ichk(k,L.sets);if(!ic||!ic.sug)return g;
   if(ic.c==='hi'&&ic.strong&&g.w>ic.sug)return Object.assign({},g,{w:ic.sug,r:Array(e.s).fill(e.lo),t:'지난번 '+kg(ic.hw)+'은 목표('+e.lo+'–'+e.hi+'회)보다 무거웠어요 → '+kg(ic.sug)+'로 맞추고 모든 세트 '+e.lo+'–'+e.hi+'회 (같은 무게로)',c:'down'});
